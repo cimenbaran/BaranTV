@@ -22,13 +22,13 @@ ADB resolution only: Google TV LauncherX HomeActivity is default. Android Settin
 
 ## Validation record · release 1.0.0 (version code 1)
 
-The release is generated locally at `app/build/outputs/apk/release/app-release.apk` from 852a11e. The signed APK is 3,877,289 bytes, SHA-256 `78E6E40F7EAC61846FA3E76A772AA31BA84F7292FEA6A4CC0D5C50923457FB5E`. The signing identity and protected password are local only. Preserve the original key to update an installation.
+The release is generated locally at `app/build/outputs/apk/release/app-release.apk` from 098b7d1. The signed APK is 3,877,289 bytes, SHA-256 `53299C6C894F720D70FBF4DAEC12D5F76D24FFE47F6940DA547DDE222EBEE691`. The signing identity and protected password are local only. Preserve the original key to update an installation.
 
 | Check | Actual result |
 |---|---|
-| Clean Git archive from fce9235, no local.properties, Android SDK from ANDROID_HOME, Gradle --no-build-cache | Debug APK, test APK, JVM tests and debug lint successful. All 81 tasks executed. Subsequent cold-start, input and search changes tested separately. |
+| Clean Git archive from fce9235, no local.properties, Android SDK from ANDROID_HOME, Gradle --no-build-cache | Debug APK, test APK, JVM tests and debug lint successful. All 81 tasks executed. Subsequent cold-start, input, search and text scaling changes tested separately. |
 | gradlew.bat testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest | 25 JVM tests, zero failures or skips, including visibility changes against a reused search index. Final local lint had 0 errors and 11 newer-version notices. Debug APKs assembled. |
-| Explicit emulator target, am instrument -w dev.barantv.debug.test/androidx.test.runner.AndroidJUnitRunner | 17 passed in 47.538 s, no failures. Includes 43-item grid, final partial row, edge favorites, editing, search visibility, missing icons, hold suppression, reorder draft, accent selection, last hidden app, recovery, reset acknowledgement, loading-to-favorites focus, changing cards during a hold, controller A/B and B inside a dialog. |
+| Explicit emulator target, am instrument -w dev.barantv.debug.test/androidx.test.runner.AndroidJUnitRunner | 18 passed in 58.272 s, no failures. Includes 43-item grid, final partial row, edge favorites, editing, search visibility, missing icons, hold suppression, reorder draft, accent selection, last hidden app, recovery, reset acknowledgement, loading-to-favorites focus, changing cards during a hold, controller A/B, B inside a dialog and 200% text layout. |
 | Build-Release.ps1 and Test-LauncherPackage.ps1 | R8 release built, v2 signature valid, nine PNGs, no source-size mockups, only expected visibility and permissions, HOME alias off. Conventional icon, banner and transparent wordmark rendered in local inspection. |
 | Install-BaranTV.ps1 -WhatIf with release | Target verified, release absent, Google TV still default. No install requested. |
 
@@ -40,9 +40,17 @@ On 8db3a42, one cold start measured 1,167 ms and 46,021 KiB PSS after initial re
 
 ### Input and search retest · 852a11e
 
-Both targeted regression tests failed before the input changes. Moving focus during a hold could open the previous card's panel. Controller B also failed to return from Apps. Both tests passed after the fixes. A third case verifies that B dismisses a dialog and restores the same tile. The full emulator result above includes all three.
+Both targeted regression tests failed before the input changes. Moving focus during a hold could open the previous card's panel. Controller B also failed to return from Apps. Both tests passed after the fixes. A third case verifies that B dismisses a dialog and restores the same tile. All 17 tests passed in 47.538 s on that revision. The latest full result above includes all three.
 
 On the same virtual device, the signed release update installed over the previous release. A cold start took 1,424 ms with PSS 41,239 KiB sampled about one second after launch. Controller A opened Search. Typing `bara` found the other installed BaranTV variant. B ended editing, then returned Home. In Apps, a long OK opened the management panel and B closed it with focus on the original tile. These were injected Android key events on the emulator. Hardware input, responsiveness and actual TCL rendering remain unverified.
+
+### Text scaling and offline retest · 098b7d1
+
+The isolated Android 14 emulator used the same 1920 × 1080, 320 dpi profile. With system font scaling set to 150% and 200%, the prior release shortened even the name BaranTV in Recently opened. At 200% the Accessibility label split inside the word and the first Recovery card lost its lower focus edge. The new instrumented test failed on the original truncated name. Increasing width alone still left a 61 px line in a 56 px box. With the scaled minimum height it passed, including the Settings and Recovery assertions and safe Cancel focus. Long names may still ellipsize.
+
+The signed update retained its recent entry. Home showed the full label at 150% and 200%. At 200% Accessibility fit on one line and all four Recovery cards fit with the focus border visible. The Settings panes scroll to reveal additional rows. At the target logical width, Favorites keeps a single row of six at default size, five at 150% and four at 200%. A cold launch at 150% took 1,108 ms with 41,540 KiB PSS shortly after launch. This is a single emulator observation.
+
+On the emulator only, the Android default network changed from Wi-Fi to none and back to Wi-Fi. Airplane mode alone left Wi-Fi active, so the observation used the actual network reported by Android. The header showed disconnected. Opening the other installed BaranTV variant from Apps succeeded with no default network. Back resumed the release on the original tile. The Wi-Fi indicator returned on reconnection. Rechecked the default font scale, radios and default network before closing the emulator. These tests do not prove physical TCL offline, stock launcher or remote behavior. TCL preflight remained read-only with no install.
 
 ### Visual review and outstanding acceptance
 

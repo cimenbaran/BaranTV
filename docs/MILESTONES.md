@@ -7,11 +7,11 @@
 | L0-01 | Repository, handoff and device audit | Lead | — | DONE | eacb55a · [baseline](QA_REPORT.md) | Repeat read-only preflight before deployment |
 | L1-01 | Build, contracts and lifecycle | Lead | L0 | DONE | d305a94 · clean source build at fce9235 and retest after 8db3a42 | Keep builds reproducible |
 | L1-02 | Discovery, explicit actions and DataStore | Core | L1-01 contracts | DONE | d305a94 · 18 JVM tests, launch and persistence on emulator | Device acceptance in L4 |
-| L2-01 | Shell, navigation, Home, Apps, Search and Management | UI | L1 | PENDING_VERIFICATION | d305a94, 8db3a42, 852a11e · 7 UI JVM tests and combined emulator suite | Verify remote, populated grid, app switching and visual fidelity on TV |
-| L2-02 | Branding, settings and standalone recovery | Lead | L1 | PENDING_VERIFICATION | d305a94 · 9 PNG resources, dialogs, settings and reset checked locally | Stock tile, legibility, real settings and screenshot review |
+| L2-01 | Shell, navigation, Home, Apps, Search and Management | UI | L1 | PENDING_VERIFICATION | d305a94, 8db3a42, 852a11e, 098b7d1 · 7 UI JVM tests and combined emulator suite | Verify remote, populated grid, app switching and visual fidelity on TV |
+| L2-02 | Branding, settings and standalone recovery | Lead | L1 | PENDING_VERIFICATION | d305a94, 098b7d1 · 9 PNG resources, dialogs, settings, reset and large text checked locally | Stock tile, legibility, real settings and screenshot review |
 | L3-01 | HOME registration and independent recovery | Lead | L1–2 | PENDING_VERIFICATION | d305a94, fce9235 · alias disabled in signed standard variant, stock routes resolve | Demonstrate fallback in an approved window before trialing HOME |
-| L4-01 | Diagnostics, packaging and automated tests | QA | L0 | DONE | fce9235, 8db3a42, 852a11e · 25 JVM and 17 emulator tests pass, lint 0 errors, signed package audit and preflight pass | Use deployment and rollback scripts during approved trials |
-| L4-02 | Release and physical acceptance | Lead | L1–3 | PENDING_VERIFICATION | [QA report](QA_REPORT.md) · release 1.0.0 built locally | Owner test window and hardware acceptance required |
+| L4-01 | Diagnostics, packaging and automated tests | QA | L0 | DONE | fce9235, 8db3a42, 852a11e, 098b7d1 · 25 JVM and 18 emulator tests pass, lint 0 errors, signed package audit and preflight pass | Use deployment and rollback scripts during approved trials |
+| L4-02 | Release and physical acceptance | Lead | L1–3 | PENDING_VERIFICATION | [QA report](QA_REPORT.md) · release 1.0.0 from 098b7d1 built locally | Owner test window and hardware acceptance required |
 
 ## Gate evidence
 
@@ -25,3 +25,4 @@
 - 2026-12-29 · Implemented L1–L2. Added signed artifact checks, recovery workflow and explicit device targeting. Resolved Windows DataStore test storage incompatibility, dialog focus bleed, remote long press and scrolling along partially visible cells. First ten, then thirteen emulator scenarios passed.
 - 2026-12-29 · Cold startup could leave focus on the header after asynchronous catalog arrival. Fixed in 8db3a42, verified by the fourteenth test and signed emulator cold start. No change to the phase boundary.
 - 2026-12-29 · Two failing emulator cases exposed stale holds and missing controller Back. Fixed both in 852a11e, added a dialog check and reused normalized search labels. Verified the signed update on the emulator and repeated read-only TCL preflight. Still awaiting the first owner-approved test window.
+- 2026-12-29 · 098b7d1 fixed short label truncation and focus clipping with large text. The signed emulator update passed the disconnected launch, return and reconnection checks. No physical acceptance claimed. Remaining tasks require an approved window with the owner.
