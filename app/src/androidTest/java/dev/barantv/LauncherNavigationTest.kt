@@ -91,6 +91,20 @@ class LauncherNavigationTest {
         ui.onNodeWithTag(tag).assertIsDisplayed().assertIsFocused()
     }
 
+    @Test fun coldStartReplacesLoadingActionWithFirstPersistedFavorite() {
+        fake.state.value = LauncherState()
+        ui.setContent { BaranTV(fake.state.collectAsState().value, fake) }
+        settle()
+        ui.onNodeWithText("Open Apps").assertIsFocused()
+        ui.runOnIdle {
+            fake.state.value = LauncherState(
+                apps = apps, prefs = Prefs(favorites = listOf(apps.last().id)), loading = false
+            )
+        }
+        settle()
+        focus("favorite." + apps.last().id)
+    }
+
     @Test fun emptyHomeAndHeaderKeepSelectionSeparateFromFocus() {
         render(catalog = emptyList())
         ui.onNodeWithText("Open Apps").assertIsFocused()

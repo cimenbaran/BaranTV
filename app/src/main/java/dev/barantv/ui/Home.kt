@@ -44,8 +44,13 @@ internal fun HomeScreen(
         else fallback(old, top, ADD)
     }
     LaunchedEffect(request) { nav.go(restore()) }
-    LaunchedEffect(top, bottom) {
-        if (active && nav.current.tag != restore()) nav.go(restore())
+    var awaitingCatalog by remember { mutableStateOf(state.loading && state.apps.isEmpty()) }
+    LaunchedEffect(top, bottom, state.loading) {
+        // When Open Apps leaves composition, Android can focus the first header tab
+        // before the first asynchronously loaded favorite is placed.
+        val initialDelivery = awaitingCatalog && !state.loading
+        if (initialDelivery) awaitingCatalog = false
+        if ((active || initialDelivery) && nav.current.tag != restore()) nav.go(restore())
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
