@@ -20,6 +20,16 @@ ADB resolution only: Google TV LauncherX HomeActivity is default. Android Settin
 - Optional microphone, unsupported content search, storage totals, third-party artwork and uninstall are omitted. Keyboard edits, local app search, app info and hidden-app recovery are provided. The four action cards include honest stock guidance on unsupported systems.
 - The release package audit checks signature, manifest permissions, HOME disabled, icon/banner bindings, compiled resource dimensions and absence of full-size masters or reference mockups. The preflight dry run sees Google TV as default. An approved physical installation has not occurred.
 
+## Current release 1.1.0 (version code 2) · HDMI favorites · f70cddd
+
+The signed APK is at `app/build/outputs/apk/release/app-release.apk`, 3,893,745 bytes, SHA-256 `CA8EF4D11218FDA0B317E24114034F9965BF2537F0967BA2076E5B565351F924`. Earlier measurements below refer to 1.0.0. The 1.1.0 build and checks ran on 2026-12-29.
+
+- Unit tests passed 31/31, including six new input tests. Debug lint reported 0 errors and 11 dependency notices. The explicitly targeted Android 14 emulator ran the entire debug instrumentation suite in 70.113 s with 24/24 passing. Six scenarios cover input refresh, signal changes without switching, explicit requests, pin/open/unpin, a missing port, access from Settings and mixed reordering. The switch tests dispatch to a test double.
+- The signed standard release built with R8. Its signature, permissions, scoped visibility, nine branding resources and disabled HOME alias passed inspection. Upgrade over 1.0.0 on the isolated emulator succeeded. One cold start took 1,507 ms with PSS 39,949 KiB shortly after launch. On that non-TV Android image the Inputs tab showed the remote fallback and a Refresh button. No simulated ports appeared in the signed release.
+- Read-only TCL G10 inspection mapped the system passthrough service hardware IDs 15, 16 and 17 to HDMI 1, 2 and 3. All three channel-typed and package-scoped URIs resolved to the system TCL TV activity. The untyped URI resolved to a browser. The physical dry run showed Google TV still default and BaranTV absent. No input was selected or launched on the TV.
+- A separate local QA build used a fixed snapshot of these three ports. Its source switching was disabled. Verified a long Enter on HDMI 2, pin to Home, retention through process restart and the preview message on OK. The emulator-only build uses a separate package and preferences and stays outside Git. Checked the signed APK for absence of the preview labels and package.
+- Outstanding hardware evidence includes device-side API visibility and labels, live signal updates, source requests and actual video, physical remote return, app persistence and the full owner acceptance procedure in [Device tests](DEVICE_TESTS.md).
+
 ## Validation record · release 1.0.0 (version code 1)
 
 The release is generated locally at `app/build/outputs/apk/release/app-release.apk` from 098b7d1. The signed APK is 3,877,289 bytes, SHA-256 `53299C6C894F720D70FBF4DAEC12D5F76D24FFE47F6940DA547DDE222EBEE691`. The signing identity and protected password are local only. Preserve the original key to update an installation.

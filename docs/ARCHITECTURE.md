@@ -26,6 +26,14 @@ The app reads local Leanback activities, excludes itself and skips inaccessible 
 
 DataStore schema 1 supplies defaults for missing fields and blocks writes on an unknown newer schema. Corruption recovery returns defaults with feedback. A successful Reset advances a revision so the UI goes Home only after the write. Default settings are cinematic dark, mountain wallpaper, cyan accent, 24-hour clock, date, focus animation, recent launches and search history on. Reduced motion and high visibility are off. Both suppress motion when enabled. All collections start empty. There is no upload, usage access, package management permission or microphone. ACCESS_NETWORK_STATE allows the header to report the current transport.
 
+## HDMI input contract
+
+The [Android TV input manager](https://developer.android.com/reference/android/media/tv/TvInputManager) supplies live input changes. BaranTV reads visible HDMI passthrough ports with no parent, ignoring tuners and child devices. It also scans on resume and refresh. The verified TCL G10 mapping supplies physical socket numbers and retains custom labels. Other models use provider labels. Standby, disconnected and unknown are distinct from a missing port.
+
+LauncherItem is implemented by TvApp and HdmiInput. Schema 1 keeps existing flattened application IDs and namespaces the input service ID with `hdmi:`. Package scans never remove these keys. The UI can unpin a missing entry, but the launch path only accepts a present input. Opening a port does not update app launch history.
+
+An explicit user action requests the [passthrough channel URI](https://developer.android.com/reference/android/media/tv/TvContract#buildChannelUriForPassthroughInput(java.lang.String)) with the channel item MIME type. The resolver only accepts an accessible system TCL TV player and the driver revalidates the physical input. An untyped intent on the target device resolved to a browser, so it is never used. A dispatched intent alone cannot prove that the screen changed. No HDMI control permission, key injection or automatic input change is involved.
+
 ## Artwork and safety
 
 The Gradle generateArtwork task scales the four masters into generated Android resources automatically. It checks proportions and uses staged bicubic resampling. The 1920 × 1080 wallpaper matches the measured Android surface and requires about 7.91 MiB at four bytes per pixel. A 320 × 180 preview avoids a second large decode. The 432 × 144 logo retains transparency. The TV banner is copied verbatim. Conventional square icons use 48/72/96/144/192 px from mdpi to xxxhdpi. No adaptive foreground mask or reference artwork is packaged. Validate the actual stock launcher’s icon treatment on-device.

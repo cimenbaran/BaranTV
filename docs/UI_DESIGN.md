@@ -98,6 +98,12 @@ Reference canvas is nominally 1920 × 1080 at 16:9; the physical TV can be 4K wh
 
 ## 4. Phase 1 — screen-by-screen implementation
 
+### Owner-requested extension · HDMI favorites · 2026-12-29
+
+The owner requested HDMI sources alongside favorite applications. Append **Inputs** after Settings while keeping the original four tabs in order and all six reference compositions. This extension has no separate reference PNG. Use the same wallpaper, single selection, accent focus, D-pad handling and contextual panel. Inputs shows physical HDMI ports, their reported state, and a clear refresh or remote fallback when unavailable. Do not seed production with example ports.
+
+A short OK requests switching only when a port is available. Hold OK for pin, unpin and reorder, with the existing Settings favorites editor as the alternative. Display pins in the same single horizontal lane as apps. Keep them out of app history, application details and app hiding. A missing port must remain removable. Verify each cable state, mixed order after restart, safe switching and return with the owner before device acceptance.
+
 ### L01 — Home
 
 ![L01 Home — approved reference](ui-design/launcher/01_home.png)

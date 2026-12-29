@@ -95,6 +95,12 @@ Repeat one screen at a time with the **same** run ID, replacing the screen name 
 
 Open the resulting local HTML in the ignored captures directory when convenient. The viewer checks PNG headers and aspect ratios, then presents each pair on equal 16:9 canvases. A human must check actual fidelity. Record differences by screen, device density, font scale, focus state, fixes and retest. Compare the supplied wallpaper, wordmark proportions, outline thickness, glow, edge spacing, text contrast and clipping. Verify stock app tile/banner and icon separately. Never commit private captures.
 
+## HDMI acceptance
+
+Check the Inputs catalog and the Favorites editor before any physical switching. Confirm the three reported socket numbers against hardware, custom labels, displayed states, mixed ordering with apps, persistence, and unpin after a port is no longer available. The test APK must be the signed standard release. An emulator preview or a successful intent resolution cannot demonstrate a cable signal.
+
+Get an explicit window for switching the source. Record the current source and verify the remote can return to it. Select one agreed input, confirm the actual image, then restore the starting source. Test standby, disconnection and reconnection only with the owner. No source should switch automatically. Check denied or unsupported paths for useful INPUT guidance. Record the result separately for each port and confirm Google TV remains functional.
+
 ## Acceptance matrix
 
 For each row record build/variant, test input, expected vs observed outcome, deviations, owner acceptance where needed and date in the QA report. Use the [complete UI checklist](UI_DESIGN.md) for final sign-off.

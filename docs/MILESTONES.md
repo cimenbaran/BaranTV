@@ -1,17 +1,20 @@
 # BaranTV progress
 
-2026-12-29 · Phase 1 Launcher · **NOT PASSED** · Current work is L3–L4 physical verification. Four tasks done, four pending verification. Phase 2 G0–G4 remain LOCKED. No TV installation, interactive test, screenshot or HOME change has occurred.
+2026-12-29 · Phase 1 Launcher · **NOT PASSED** · Current work is L3–L4 physical verification. Six tasks done, five pending verification. Phase 2 G0–G4 remain LOCKED. No TV installation, interactive test, screenshot or HOME change has occurred.
 
 | Task | Scope and exit evidence | Owner | Depends on | Status | Evidence / commit | Next step |
 |---|---|---|---|---|---|---|
 | L0-01 | Repository, handoff and device audit | Lead | — | DONE | eacb55a · [baseline](QA_REPORT.md) | Repeat read-only preflight before deployment |
 | L1-01 | Build, contracts and lifecycle | Lead | L0 | DONE | d305a94 · clean source build at fce9235 and retest after 8db3a42 | Keep builds reproducible |
 | L1-02 | Discovery, explicit actions and DataStore | Core | L1-01 contracts | DONE | d305a94 · 18 JVM tests, launch and persistence on emulator | Device acceptance in L4 |
+| L1-03 | HDMI discovery, safe dispatch and persistence | Core | L1-02 | DONE | f70cddd · six additional JVM tests, three TCL routes resolved | Live dispatch pending in L4-02 |
 | L2-01 | Shell, navigation, Home, Apps, Search and Management | UI | L1 | PENDING_VERIFICATION | d305a94, 8db3a42, 852a11e, 098b7d1 · 7 UI JVM tests and combined emulator suite | Verify remote, populated grid, app switching and visual fidelity on TV |
 | L2-02 | Branding, settings and standalone recovery | Lead | L1 | PENDING_VERIFICATION | d305a94, 098b7d1 · 9 PNG resources, dialogs, settings, reset and large text checked locally | Stock tile, legibility, real settings and screenshot review |
+| L2-03 | Inputs tab and shared HDMI/app favorites | Lead | L1-03 | PENDING_VERIFICATION | f70cddd · six HDMI navigation tests and local snapshot preview | Verify detection, cable states, switching and return on TCL with owner |
 | L3-01 | HOME registration and independent recovery | Lead | L1–2 | PENDING_VERIFICATION | d305a94, fce9235 · alias disabled in signed standard variant, stock routes resolve | Demonstrate fallback in an approved window before trialing HOME |
 | L4-01 | Diagnostics, packaging and automated tests | QA | L0 | DONE | fce9235, 8db3a42, 852a11e, 098b7d1 · 25 JVM and 18 emulator tests pass, lint 0 errors, signed package audit and preflight pass | Use deployment and rollback scripts during approved trials |
-| L4-02 | Release and physical acceptance | Lead | L1–3 | PENDING_VERIFICATION | [QA report](QA_REPORT.md) · release 1.0.0 from 098b7d1 built locally | Owner test window and hardware acceptance required |
+| L4-02 | Release and physical acceptance | Lead | L1–3 | PENDING_VERIFICATION | [QA report](QA_REPORT.md) · release 1.1.0 from f70cddd built locally | Owner test window and hardware acceptance required |
+| L4-03 | HDMI regression and package verification | QA | L1-03, L2-03 implementation | DONE | f70cddd · 31 JVM and 24 emulator tests passed, signed release verified | See physical checks in L4-02 |
 
 ## Gate evidence
 
@@ -26,3 +29,4 @@
 - 2026-12-29 · Cold startup could leave focus on the header after asynchronous catalog arrival. Fixed in 8db3a42, verified by the fourteenth test and signed emulator cold start. No change to the phase boundary.
 - 2026-12-29 · Two failing emulator cases exposed stale holds and missing controller Back. Fixed both in 852a11e, added a dialog check and reused normalized search labels. Verified the signed update on the emulator and repeated read-only TCL preflight. Still awaiting the first owner-approved test window.
 - 2026-12-29 · 098b7d1 fixed short label truncation and focus clipping with large text. The signed emulator update passed the disconnected launch, return and reconnection checks. No physical acceptance claimed. Remaining tasks require an approved window with the owner.
+- 2026-12-29 · The owner requested HDMI sources in the single Favorites lane. Implemented in f70cddd. Added the Inputs tab after Settings and a short-press management route. The local emulator preview is separate from the signed release. Actual source switching requires an agreed window.

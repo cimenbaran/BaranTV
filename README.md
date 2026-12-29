@@ -4,6 +4,12 @@ An offline-first Android TV launcher designed for a remote. The first run opens 
 
 The [milestone tracker](docs/MILESTONES.md) records verified progress and the release gate. The [design contract](docs/UI_DESIGN.md) and [architecture](docs/ARCHITECTURE.md) describe the six launcher screens. Physical acceptance is pending. There is no cloud service, universal content search, voice recording or uninstall control.
 
+## HDMI inputs
+
+Open **Inputs**, highlight a physical port and hold OK. Choose **Add to favorites** and press Back. Use the same menu on Home to remove it or move it among your apps. For a short-press alternative choose **Settings → Home screen → Manage favorites**. Pins stay in order when the cable is unplugged. A missing port can still be removed.
+
+Press OK on a port to request a switch. BaranTV checks for an accessible TCL TV player and the same port again before dispatch. Use the remote’s INPUT button if the TV cannot switch directly. Hardware switching still needs a trial on the target firmware. The standard build lists only ports Android reports and saved entries. An emulator without HDMI hardware can show an empty list.
+
 ## Build on Windows
 
 Use JDK 17 with JAVA_HOME set, Android SDK Platform 35, Build Tools 35.0.0, current platform-tools and PowerShell 7.2+. Set ANDROID_HOME to the SDK or use an ignored local.properties with escaped Windows separators. Run from the repository root.
