@@ -13,7 +13,7 @@ ADB resolution only: Google TV LauncherX HomeActivity is default. Android Settin
 ## Local integration · 2026-12-29
 
 - Android API 35 and Build Tools 35.0.0 installed through the existing licensed SDK. Gradle 8.13 and its wrapper JAR verified by SHA-256. Java 17, build versions in [Architecture](ARCHITECTURE.md).
-- Debug app and instrumentation APKs assembled. 24 JVM tests passed, including Windows-compatible AndroidX Okio-backed DataStore file reopen/corruption tests and a 1,000-item catalog. The Android runtime uses preferencesDataStore. The first JVM attempt exposed a Windows file replacement failure with the standard JVM backend. Android persistence still needs separate verification.
+- Debug app and instrumentation APKs assembled. The initial 24 JVM tests passed, including Windows-compatible AndroidX Okio-backed DataStore file reopen/corruption tests and a 1,000-item catalog. The Android runtime uses preferencesDataStore. The first JVM attempt exposed a Windows file replacement failure with the standard JVM backend. Android persistence was checked separately in the emulator as described below. Physical persistence is pending.
 - Debug lint passed with 0 errors and 11 dependency update warnings. Local SDK path escaping was corrected. No lint baseline or test exclusions.
 - A dedicated headless x86_64 Android 14 phone image used the 1080p TV device profile, 320 dpi. Initial system UI ANR and touch mode invalidated the first focus trial. After explicit focus handling 9/10 passed. A partially visible final favorite was treated as fully visible. After adjusting viewport calculations 10/10 passed. Instrumentation uses a fake catalog. This is not TCL firmware evidence.
 - Manual emulator checks with a real package manager found the other installed BaranTV variant and Android System Tracing. Verified debug activity dispatch from release and Back to the prior app tile. Inspected empty Home, Apps, Search, Settings and standalone Recovery. Recovery text reflow initially shifted the icons. The revised layout reserves two lines for all descriptions.
@@ -22,13 +22,13 @@ ADB resolution only: Google TV LauncherX HomeActivity is default. Android Settin
 
 ## Validation record · release 1.0.0 (version code 1)
 
-The release is generated locally at `app/build/outputs/apk/release/app-release.apk` from 8db3a42. The signed APK is 3,877,289 bytes, SHA-256 `1DD7E6F86044655E0172458DD3DDC747DE2A7BF6DC1CAD9AD6EB9D60FA032A1F`. The signing identity and protected password are local only. Preserve the original key to update an installation.
+The release is generated locally at `app/build/outputs/apk/release/app-release.apk` from 852a11e. The signed APK is 3,877,289 bytes, SHA-256 `78E6E40F7EAC61846FA3E76A772AA31BA84F7292FEA6A4CC0D5C50923457FB5E`. The signing identity and protected password are local only. Preserve the original key to update an installation.
 
 | Check | Actual result |
 |---|---|
-| Clean Git archive from fce9235, no local.properties, Android SDK from ANDROID_HOME, Gradle --no-build-cache | Debug APK, test APK, JVM tests and debug lint successful. All 81 tasks executed. Subsequent cold-start change tested separately. |
-| gradlew.bat testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest | 24 JVM tests, zero failures. Final local lint had 0 errors and 11 newer-version notices. Debug APKs assembled. |
-| Explicit emulator target, am instrument -w dev.barantv.debug.test/androidx.test.runner.AndroidJUnitRunner | 14 passed in 60.995 s, no failures. Includes 43-item grid, final partial row, edge favorites, editing, search visibility, missing icons, hold suppression, reorder draft, accent selection, last hidden app, recovery, reset acknowledgement and loading-to-favorites focus. |
+| Clean Git archive from fce9235, no local.properties, Android SDK from ANDROID_HOME, Gradle --no-build-cache | Debug APK, test APK, JVM tests and debug lint successful. All 81 tasks executed. Subsequent cold-start, input and search changes tested separately. |
+| gradlew.bat testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest | 25 JVM tests, zero failures or skips, including visibility changes against a reused search index. Final local lint had 0 errors and 11 newer-version notices. Debug APKs assembled. |
+| Explicit emulator target, am instrument -w dev.barantv.debug.test/androidx.test.runner.AndroidJUnitRunner | 17 passed in 47.538 s, no failures. Includes 43-item grid, final partial row, edge favorites, editing, search visibility, missing icons, hold suppression, reorder draft, accent selection, last hidden app, recovery, reset acknowledgement, loading-to-favorites focus, changing cards during a hold, controller A/B and B inside a dialog. |
 | Build-Release.ps1 and Test-LauncherPackage.ps1 | R8 release built, v2 signature valid, nine PNGs, no source-size mockups, only expected visibility and permissions, HOME alias off. Conventional icon, banner and transparent wordmark rendered in local inspection. |
 | Install-BaranTV.ps1 -WhatIf with release | Target verified, release absent, Google TV still default. No install requested. |
 
@@ -36,7 +36,13 @@ The release is generated locally at `app/build/outputs/apk/release/app-release.a
 
 The explicit Android 14 virtual target was independent of the TV. It used two virtual CPUs, software graphics and the 1920 × 1080 density-320 profile. Debug and release were both present for cross-app testing. A platform long-press initially launched a tile early. Handling the framework long-press flag fixed the issue. A subsequent panel check showed only the dialog action highlighted. The release retained a pinned app and recent entry after package update, and setting a 12-hour clock survived process termination and restart. Cancel preserved the selection and clock. Confirm restored defaults, empty Home and 24-hour time. Home and relaunch returned to BaranTV successfully on this emulator.
 
-One final-build cold start measured 1,167 ms and 46,021 KiB PSS after initial rendering. A second cold start after the clock change took 990 ms. Returning from emulator Home took 112 ms (HOT). After the interaction sequence, PSS was 47,031 KiB and RSS 135,688 KiB. The emulator reported 74 janky frames out of 232, frame times p50 24 ms, p90 40 ms, p95 65 ms and p99 300 ms. Rendering on this software emulator is uneven. These are diagnostic samples only. They do not establish TCL performance or a sustained frame rate.
+On 8db3a42, one cold start measured 1,167 ms and 46,021 KiB PSS after initial rendering. A second cold start after the clock change took 990 ms. Returning from emulator Home took 112 ms (HOT). After the interaction sequence, PSS was 47,031 KiB and RSS 135,688 KiB. The emulator reported 74 janky frames out of 232, frame times p50 24 ms, p90 40 ms, p95 65 ms and p99 300 ms. Rendering on this software emulator is uneven. These are diagnostic samples only. They do not establish TCL performance or a sustained frame rate.
+
+### Input and search retest · 852a11e
+
+Both targeted regression tests failed before the input changes. Moving focus during a hold could open the previous card's panel. Controller B also failed to return from Apps. Both tests passed after the fixes. A third case verifies that B dismisses a dialog and restores the same tile. The full emulator result above includes all three.
+
+On the same virtual device, the signed release update installed over the previous release. A cold start took 1,424 ms with PSS 41,239 KiB sampled about one second after launch. Controller A opened Search. Typing `bara` found the other installed BaranTV variant. B ended editing, then returned Home. In Apps, a long OK opened the management panel and B closed it with focus on the original tile. These were injected Android key events on the emulator. Hardware input, responsiveness and actual TCL rendering remain unverified.
 
 ### Visual review and outstanding acceptance
 
