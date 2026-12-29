@@ -103,7 +103,10 @@ internal fun HomeScreen(
                 Spacer(Modifier.weight(1f))
                 Title("Recently opened")
                 Spacer(Modifier.height(5.dp))
-                Lane(recent, bottom, nav, Modifier.height((available * .12f).coerceIn(46.dp, 74.dp)), true,
+                // Include vertical insets from the lane and the chip around a 14sp label.
+                val minHeight = 24.dp + with(LocalDensity.current) { 19.sp.toDp() }
+                val recentHeight = maxOf(minHeight, (available * .12f).coerceIn(46.dp, 74.dp))
+                Lane(recent, bottom, nav, Modifier.height(recentHeight), true,
                     manage, up = { nav.go(top.getOrNull(it) ?: top.lastOrNull() ?: ADD) }, down = {})
             }
         }
@@ -125,14 +128,21 @@ private fun Lane(
     RevealRow(scroll, tags.indexOf(nav.pending))
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val gap = 10.dp
-        val visible = if (maxWidth >= 840.dp) 6 else if (maxWidth >= 680.dp) 5 else 4
-        val width = (maxWidth - gap * (visible - 1) - 12.dp) / visible
+        val density = LocalDensity.current
+        val visible = when {
+            maxWidth >= 840.dp && density.fontScale <= 1.3f -> 6
+            maxWidth >= 680.dp && density.fontScale <= 1.6f -> 5
+            else -> 4
+        }
+        val tileWidth = (maxWidth - gap * (visible - 1) - 12.dp) / visible
+        // Recent chips share their width between art and a single line of scaled text.
+        val width = if (compact) tileWidth * 1.16f else tileWidth
         LazyRow(
             state = scroll, modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(gap), contentPadding = PaddingValues(6.dp)
         ) {
             itemsIndexed(apps, key = { _, app -> app.id }) { index, app ->
-                AppCard(app, Modifier.width(if (compact) width * 1.16f else width).fillParentMaxHeight()
+                AppCard(app, Modifier.width(width).fillParentMaxHeight()
                     .destination(nav, tags[index], index).arrows {
                         when (it) {
                             Direction.UP -> up(index)

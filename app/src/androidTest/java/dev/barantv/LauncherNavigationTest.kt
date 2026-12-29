@@ -9,8 +9,11 @@ import android.view.KeyEvent.KEYCODE_DPAD_RIGHT as RIGHT
 import android.view.KeyEvent.KEYCODE_DPAD_UP as UP
 import androidx.activity.ComponentActivity
 import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
-import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
@@ -21,6 +24,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.barantv.ui.BaranTV
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -89,6 +95,42 @@ class LauncherNavigationTest {
     private fun focus(tag: String) {
         ui.onAllNodes(isFocused()).assertCountEquals(1)
         ui.onNodeWithTag(tag).assertIsDisplayed().assertIsFocused()
+    }
+
+    @Test fun largeTextKeepsRecentNameCategoryAndRecoveryCardVisible() {
+        val app = apps.first().copy(label = "BaranTV")
+        val state = LauncherState(
+            apps = listOf(app), prefs = Prefs(recent = listOf(app.id)), loading = false
+        )
+        ui.setContent {
+            val scaled = Density(LocalDensity.current.density, fontScale = 2f)
+            CompositionLocalProvider(LocalDensity provides scaled) { BaranTV(state, fake) }
+        }
+        settle()
+
+        fun checkLabel(label: String) {
+            val results = mutableListOf<TextLayoutResult>()
+            ui.onNodeWithText(label, useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+            val layout = results.single()
+            assertEquals(label, 1, layout.lineCount)
+            assertTrue("$label truncated at ${layout.size} (line bottom ${layout.getLineBottom(0)})",
+                !layout.isLineEllipsized(0) && !layout.hasVisualOverflow)
+        }
+
+        press(DOWN)
+        focus("recent." + app.id)
+        checkLabel("BaranTV")
+        press(UP, UP, RIGHT, RIGHT, RIGHT, OK)
+        repeat(4) { press(DOWN) }
+        ui.onNodeWithText("Accessibility").assertIsFocused()
+        checkLabel("Accessibility")
+        press(DOWN, RIGHT, OK)
+        val card = ui.onNodeWithText("Open Stock Launcher").assertIsFocused().fetchSemanticsNode()
+        assertTrue("Recovery focus border clipped", card.boundsInRoot.height >= card.size.height - 1)
+        press(RIGHT, RIGHT, RIGHT, OK)
+        ui.onNodeWithText("Cancel").assertIsDisplayed().assertIsFocused()
+        ui.runOnIdle { assertTrue(events.isEmpty()) }
     }
 
     @Test fun coldStartReplacesLoadingActionWithFirstPersistedFavorite() {

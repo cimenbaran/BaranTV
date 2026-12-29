@@ -18,6 +18,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -105,10 +106,13 @@ fun RecoveryScreen(
     )
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val height = maxHeight
+        val largeText = LocalDensity.current.fontScale > 1.3f
+        // Reserve space for wrapped labels and the focus ring on all four cards.
+        val spacing = if (largeText) .06f else .13f
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Spacer(Modifier.height(height * .13f))
+            Spacer(Modifier.height(height * spacing))
             PageHeading("Recovery & System", "Launcher recovery options")
-            Spacer(Modifier.height(height * .12f))
+            Spacer(Modifier.height(height * (spacing - .01f)))
             Row(
                 Modifier.fillMaxWidth().height(IntrinsicSize.Max).padding(horizontal = 6.dp, vertical = 9.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
@@ -127,7 +131,8 @@ fun RecoveryScreen(
                             Icon(card.icon, null, Modifier.size(44.dp), tint = if (focused) accent() else Snow)
                             Spacer(Modifier.height(12.dp))
                             Text(card.label, color = Snow, fontWeight = FontWeight.SemiBold,
-                                textAlign = TextAlign.Center, fontSize = 16.sp)
+                                textAlign = TextAlign.Center, fontSize = 16.sp,
+                                minLines = if (largeText) 2 else 1)
                             Spacer(Modifier.height(6.dp))
                             Text(card.help, color = Muted, textAlign = TextAlign.Center, fontSize = 13.sp, minLines = 2)
                         }

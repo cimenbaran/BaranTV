@@ -26,6 +26,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -162,8 +163,9 @@ fun SettingsScreen(
         PageHeading("Settings", "Customize your BaranTV experience")
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().weight(1f)) {
+            val categoryWidth = if (LocalDensity.current.fontScale > 1.6f) .32f else .287f
             Column(
-                Modifier.fillMaxWidth(.287f).fillMaxHeight().padding(top = 25.dp)
+                Modifier.fillMaxWidth(categoryWidth).fillMaxHeight().padding(top = 25.dp)
                     .verticalScroll(rememberScrollState()).padding(7.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
