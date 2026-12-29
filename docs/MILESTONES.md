@@ -10,15 +10,15 @@ The owner explicitly authorized Phase 2 implementation before Phase 1 physical a
 
 | Task | Scope and exit evidence | Owner | Depends on | Status | Evidence / commit | Next step |
 |---|---|---|---|---|---|---|
-| G0-01 | References, current releases, capability matrix and contracts | Lead | Owner exception | DONE | All five 1672 × 941 PNGs and notes inspected, [official releases and boundaries](GAMING.md) | Validate the candidate pair under G0-02 |
+| G0-01 | References, current releases, capability matrix and contracts | Lead | Owner exception | DONE | All five 1672 × 941 PNGs and notes inspected, [official releases and boundaries](GAMING.md) · aa3b065 | Validate the candidate pair under G0-02 |
 | G0-02 | Installed components, compatibility and authorized setup | Lead | G0-01 | PENDING_VERIFICATION | Local inventory only | Check target and obtain owner approval |
 | G1-01 | Pairing, baseline video, audio and input | Lead | G0-02 | BLOCKED | No pairing or stream | Owner window |
-| G2-01 | Host, catalog, preferences and provenance rules with JVM tests | Core | G0-01 | IN_PROGRESS | Assigned | Review and test |
+| G2-01 | Host, catalog, preferences and provenance rules with JVM tests | Core | G0-01 | DONE | 14 additional JVM tests including DataStore, bounded history, host identity and profile policy | Integrate with G2-02 and G2-03 |
 | G2-02 | G01–G05, focus, editors and visual states | UI | G0-01 | IN_PROGRESS | Assigned | Integrate with shell |
 | G2-03 | Shell, Android adapters, launch lifecycle, tests and release controls | Lead | G0-01 | IN_PROGRESS | Assigned | Integrate and test |
-| G2-04 | Navigation and Launcher regression scenarios | QA | G0-01 | IN_PROGRESS | Assigned | Compile tests, defer execution |
+| G2-04 | Navigation and Launcher regression scenarios | QA | G0-01 | IN_REVIEW | Test sources under review | Compile tests, defer execution |
 | G3-01 | Progressive tests and measured limits | Lead | G1-01 | BLOCKED | No empirical results | Require stable previous stage |
-| G4-01 | Combined acceptance plan and candidate package checks | Lead + QA | G2 | NOT_STARTED | — | Prepare before trials |
+| G4-01 | Combined acceptance plan and candidate package checks | Lead + QA | G2 | IN_PROGRESS | Plan in preparation | Prepare before trials |
 | G4-02 | Physical visual, functional, performance and rollback acceptance | Lead | G1–G4-01 | PENDING_VERIFICATION | None yet | Owner approval, combined trials |
 
 ## Launcher work
@@ -44,6 +44,8 @@ The owner explicitly authorized Phase 2 implementation before Phase 1 physical a
 - [Device procedure](DEVICE_TESTS.md) and [rollback](RECOVERY.md) describe preflight, exit routes, measurements and the separate opt-in trial. Actual stock return, maintained TV functionality, controller and physical remote, restart, offline behavior, resource measurements, six visual comparisons and owner sign-off are outstanding. No assumption of firmware restrictions until observed.
 
 ## Changelog
+
+- 2026-12-29 · G2-01 isolated archive of aa3b065 plus the seven Gaming model and test files passed 45/45 JVM tests, assembleDebug and lintDebug with 0 errors and 10 warnings. Two tasks done, three in progress, one in review, two pending verification and two blocked.
 
 - 2026-12-29 · Approved sequencing exception recorded. Reviewed the updated handoff, preserved HDMI scope, checked releases and assigned G2-01 through G2-04 with immutable Library, GamingState and GamingEvent contracts. Phase 2 has one done, four in progress, two pending verification, two blocked and one not started. No new physical evidence.
 
