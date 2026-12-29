@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,7 +31,7 @@ import dev.barantv.Event
 import dev.barantv.LauncherState
 import dev.barantv.Toggle
 import dev.barantv.TvApp
-import dev.barantv.core.searchApps
+import dev.barantv.core.SearchIndex
 
 private const val FIELD = "query"
 private const val CLEAR = "clear"
@@ -49,10 +50,11 @@ internal fun SearchScreen(state: LauncherState, request: Int, active: Boolean, m
     var shift by rememberSaveable { mutableStateOf(false) }
     var numberMode by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf(false) }
-    val matches = remember(state.apps, state.prefs.hidden, edit.text) { searchApps(state, edit.text) }
+    val index = remember(state.apps, LocalConfiguration.current.locales) { SearchIndex(state.apps) }
+    val matches = remember(index, state.prefs.hidden, edit.text) { index.find(edit.text, state.prefs.hidden) }
     val history = if (Toggle.SEARCH_HISTORY in state.prefs) state.prefs.searches else emptyList()
-    val results = matches.map { "search.${it.id}" }
-    val suggestions = history.map { "history.$it" }
+    val results = remember(matches) { matches.map { "search.${it.id}" } }
+    val suggestions = remember(history) { history.map { "history.$it" } }
     val origin = nav.current
     fun restore() = when {
         origin.tag.startsWith("search.") -> fallback(origin, results, FIRST)

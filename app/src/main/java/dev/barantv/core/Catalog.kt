@@ -38,24 +38,26 @@ internal fun String.searchKey(): String =
         .lowercase(Locale.ROOT)
         .replace('ı', 'i')
 
-fun searchApps(state: LauncherState, query: String): List<TvApp> {
-    val term = query.cleanQuery().searchKey()
-    if (term.isBlank()) return emptyList()
-    val matches = state.apps.mapNotNull { app ->
-        if (app.id in state.prefs.hidden) return@mapNotNull null
-        val label = app.label.searchKey()
-        val rank = when {
-            label == term -> 0
-            label.startsWith(term) -> 1
-            term in label -> 2
-            else -> return@mapNotNull null
+/** Normalize and collate once per catalog. Visibility is evaluated on every query. */
+internal class SearchIndex(apps: List<TvApp>) {
+    private val entries = apps.sortedWith(alphabetical()).map { it to it.label.searchKey() }
+
+    fun find(query: String, hidden: Set<String>): List<TvApp> {
+        val term = query.cleanQuery().searchKey()
+        if (term.isBlank()) return emptyList()
+        val exact = mutableListOf<TvApp>()
+        val prefix = mutableListOf<TvApp>()
+        val substring = mutableListOf<TvApp>()
+        for ((app, label) in entries) {
+            if (app.id in hidden) continue
+            when {
+                label == term -> exact.add(app)
+                label.startsWith(term) -> prefix.add(app)
+                term in label -> substring.add(app)
+            }
         }
-        app to rank
+        exact.addAll(prefix)
+        exact.addAll(substring)
+        return exact
     }
-    val byName = alphabetical()
-    return matches.sortedWith(
-        compareBy<Pair<TvApp, Int>> { it.second }.thenComparator { a, b ->
-            byName.compare(a.first, b.first)
-        }
-    ).map { it.first }
 }

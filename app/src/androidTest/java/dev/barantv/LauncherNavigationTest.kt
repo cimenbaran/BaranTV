@@ -172,6 +172,54 @@ class LauncherNavigationTest {
         ui.runOnIdle { assertEquals(listOf(Event.Open(apps.first().id)), events) }
     }
 
+    @Test fun leavingACardCancelsAnUnfinishedHold() {
+        render(Prefs(favorites = apps.take(2).map { it.id }))
+        val start = SystemClock.uptimeMillis()
+        ui.runOnIdle {
+            ui.activity.dispatchKeyEvent(KeyEvent(start, start, KeyEvent.ACTION_DOWN, OK, 0))
+        }
+        press(RIGHT)
+        ui.mainClock.advanceTimeBy(650)
+        ui.runOnIdle {
+            ui.activity.dispatchKeyEvent(KeyEvent(start, start + 850, KeyEvent.ACTION_UP, OK, 0))
+            assertTrue(events.isEmpty())
+        }
+        settle()
+        ui.onNodeWithText("Open application").assertDoesNotExist()
+        focus("favorite." + apps[1].id)
+    }
+
+    @Test fun controllerSelectAndCancelReturnToHome() {
+        render()
+        press(KeyEvent.KEYCODE_BUTTON_A)
+        focus("app." + apps.first().id)
+        press(KeyEvent.KEYCODE_BUTTON_B)
+        ui.onNodeWithText("Open Apps").assertIsFocused()
+        ui.runOnIdle { assertTrue(events.isEmpty()) }
+    }
+
+    @Test fun controllerCancelClosesThePanelBeforeLeavingApps() {
+        render()
+        press(OK)
+        val now = SystemClock.uptimeMillis()
+        ui.runOnIdle {
+            ui.activity.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, OK, 0))
+            ui.activity.dispatchKeyEvent(KeyEvent(now, now + 600, KeyEvent.ACTION_UP, OK, 0))
+        }
+        settle()
+        val dialogRoot = ui.onNodeWithText("Open application").fetchSemanticsNode().root as ViewRootForTest
+        ui.runOnIdle {
+            val decor = dialogRoot.view.rootView
+            check(decor !== ui.activity.window.decorView)
+            decor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_B))
+            decor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_B))
+        }
+        settle()
+        ui.onNodeWithText("Open application").assertDoesNotExist()
+        focus("app." + apps.first().id)
+        ui.runOnIdle { assertTrue(events.isEmpty()) }
+    }
+
     @Test fun holdOpensManagementWithoutLaunchingAndDismissesOnRemoval() {
         val app = apps.first()
         render(Prefs(favorites = listOf(app.id)))

@@ -25,6 +25,17 @@ class CatalogTest {
         )
     )
 
+    private fun searchApps(state: LauncherState, query: String) =
+        SearchIndex(state.apps).find(query, state.prefs.hidden)
+
+    @Test fun changingVisibilityDoesNotRequireReindexingOrLeakPreviousResults() {
+        val index = SearchIndex(apps)
+        assertEquals(1, index.find("sec", emptySet()).size)
+        assertTrue(index.find("sec", setOf("s/S")).isEmpty())
+        assertEquals(listOf("a/A", "a/C"), index.find("AL", emptySet()).map { it.id })
+        assertEquals("Secret", index.find("sec", emptySet()).single().label)
+    }
+
     @Test fun emptyCatalogAndNoMatch() {
         for (sort in Sort.entries) assertTrue(visibleApps(LauncherState(), sort).isEmpty())
         assertTrue(searchApps(state, "  ").isEmpty())

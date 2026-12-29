@@ -1,6 +1,7 @@
 package dev.barantv.ui
 
 import android.view.KeyEvent as AndroidKey
+import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onLongClick
@@ -103,7 +105,9 @@ internal fun Control(
     var pressed by remember { mutableStateOf(false) }
     var ownsFocus by remember { mutableStateOf(false) }
     // Dialogs own separate Android windows. Never light the card behind a modal.
-    val focused = ownsFocus && LocalWindowInfo.current.isWindowFocused
+    val window = LocalWindowInfo.current
+    val host = LocalView.current
+    val focused = ownsFocus && window.isWindowFocused
     var timer by remember { mutableStateOf<Job?>(null) }
     val scale = animateFloatAsState(
         if (!prefs.animate || strong) 1f else if (pressed) .99f else if (focused) 1.018f else 1f,
@@ -134,13 +138,22 @@ internal fun Control(
         modifier
             .onFocusChanged {
                 ownsFocus = it.isFocused
-                if (!focused) {
+                if (!it.isFocused) {
                     timer?.cancel()
                     pressed = false
                 }
             }
             .onPreviewKeyEvent { event ->
                 val key = event.nativeKeyEvent
+                if (key.keyCode == AndroidKey.KEYCODE_BUTTON_B) {
+                    // Use the active window's dispatcher so B cancels a dialog before its route.
+                    val owner = host.findViewTreeOnBackPressedDispatcherOwner()
+                        ?: return@onPreviewKeyEvent false
+                    if (key.action == AndroidKey.ACTION_UP && !key.isCanceled) {
+                        owner.onBackPressedDispatcher.onBackPressed()
+                    }
+                    return@onPreviewKeyEvent true
+                }
                 if (!key.isSelect()) return@onPreviewKeyEvent false
                 when (key.action) {
                     AndroidKey.ACTION_DOWN -> if (key.isLongPress && pressed && hold != null) {
@@ -152,7 +165,7 @@ internal fun Control(
                         pressed = true
                         if (onHold != null) timer = scope.launch {
                             delay(HOLD_MS)
-                            if (focused && pressed) {
+                            if (ownsFocus && window.isWindowFocused && pressed) {
                                 pressed = false
                                 hold?.invoke()
                             }
