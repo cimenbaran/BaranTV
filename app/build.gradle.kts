@@ -10,7 +10,18 @@ plugins {
 
 val homeCandidate = providers.gradleProperty("enableHome").orNull == "true"
 val releasePassword = providers.environmentVariable("BARANTV_SIGNING_PASSWORD").orNull
+val jvmNavigation = providers.gradleProperty("jvmNavigation").orNull == "true"
 android {
+    if (jvmNavigation) {
+        sourceSets.getByName("testDebug").java.srcDirs("src/androidTest/java", "src/navigationTest/java")
+        testOptions.unitTests.isIncludeAndroidResources = true
+        testOptions.unitTests.all {
+            it.maxParallelForks = 1
+            it.maxHeapSize = "1280m"
+            it.systemProperty("java.awt.headless", "true")
+            it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+        }
+    }
     namespace = "dev.barantv"
     compileSdk = 35
 
@@ -18,8 +29,8 @@ android {
         applicationId = "dev.barantv"
         minSdk = 28
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["enableHome"] = homeCandidate.toString()
     }
@@ -110,6 +121,13 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+    if (jvmNavigation) {
+        testImplementation("org.robolectric:robolectric:4.14.1")
+        testImplementation(platform("androidx.compose:compose-bom:2025.05.01"))
+        testImplementation("androidx.compose.ui:ui-test-junit4")
+        testImplementation("androidx.test.ext:junit:1.2.1")
+    }
     androidTestImplementation(platform("androidx.compose:compose-bom:2025.05.01"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

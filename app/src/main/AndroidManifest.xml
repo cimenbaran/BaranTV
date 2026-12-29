@@ -3,7 +3,11 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- User-requested reachability check on one selected local PC. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <queries>
+        <package android:name="com.limelight" />
         <package android:name="com.google.android.apps.tv.launcherx" />
         <package android:name="com.tcl.tv" />
         <intent>

@@ -13,12 +13,12 @@ The owner explicitly authorized Phase 2 implementation before Phase 1 physical a
 | G0-01 | References, current releases, capability matrix and contracts | Lead | Owner exception | DONE | All five 1672 × 941 PNGs and notes inspected, [official releases and boundaries](GAMING.md) · aa3b065 | Validate the candidate pair under G0-02 |
 | G0-02 | Installed components, compatibility and authorized setup | Lead | G0-01 | PENDING_VERIFICATION | Local inventory only | Check target and obtain owner approval |
 | G1-01 | Pairing, baseline video, audio and input | Lead | G0-02 | BLOCKED | No pairing or stream | Owner window |
-| G2-01 | Host, catalog, preferences and provenance rules with JVM tests | Core | G0-01 | DONE | 14 additional JVM tests including DataStore, bounded history, host identity and profile policy | Integrate with G2-02 and G2-03 |
-| G2-02 | G01–G05, focus, editors and visual states | UI | G0-01 | IN_PROGRESS | Assigned | Integrate with shell |
-| G2-03 | Shell, Android adapters, launch lifecycle, tests and release controls | Lead | G0-01 | IN_PROGRESS | Assigned | Integrate and test |
-| G2-04 | Navigation and Launcher regression scenarios | QA | G0-01 | IN_REVIEW | Test sources under review | Compile tests, defer execution |
+| G2-01 | Host, catalog, preferences and provenance rules with JVM tests | Core | G0-01 | DONE | c7c12fb · 14 additional JVM tests including DataStore, bounded history, host identity and profile policy | Integrate with G2-02 and G2-03 |
+| G2-02 | G01–G05, focus, editors and visual states | UI | G0-01 | PENDING_VERIFICATION | Five native screens reviewed at 1× and 2× text using JVM fixtures | Physical comparison, remote and IME validation |
+| G2-03 | Shell, Android adapters, launch lifecycle, tests and release controls | Lead | G0-01 | PENDING_VERIFICATION | 14 controller and platform policy tests passed, Launcher retained | Check on-device resolver, LAN and real return |
+| G2-04 | Navigation and Launcher regression scenarios | QA | G0-01 | DONE | 34 shared navigation tests plus 2 JVM rendering tests passed. Instrumentation APK built | Hardware and Android execution tracked by G4-02 |
 | G3-01 | Progressive tests and measured limits | Lead | G1-01 | BLOCKED | No empirical results | Require stable previous stage |
-| G4-01 | Combined acceptance plan and candidate package checks | Lead + QA | G2 | IN_PROGRESS | Plan in preparation | Prepare before trials |
+| G4-01 | Combined acceptance plan and candidate package checks | Lead + QA | G2 | IN_PROGRESS | Combined matrix drafted | Verify signed candidate and review plan |
 | G4-02 | Physical visual, functional, performance and rollback acceptance | Lead | G1–G4-01 | PENDING_VERIFICATION | None yet | Owner approval, combined trials |
 
 ## Launcher work
@@ -44,6 +44,10 @@ The owner explicitly authorized Phase 2 implementation before Phase 1 physical a
 - [Device procedure](DEVICE_TESTS.md) and [rollback](RECOVERY.md) describe preflight, exit routes, measurements and the separate opt-in trial. Actual stock return, maintained TV functionality, controller and physical remote, restart, offline behavior, resource measurements, six visual comparisons and owner sign-off are outstanding. No assumption of firmware restrictions until observed.
 
 ## Changelog
+
+- 2026-12-29 · Integrated Gaming in version 2.0.0, code 3. After editor sizing, test window activation, detail strip and enlarged type fixes, all 95 JVM checks passed, including the full Launcher and HDMI regression. Standard debug, instrumentation assembly and 59 regular JVM tests passed. Debug lint had 0 errors and 11 version notices. Three Gaming tasks done, one in progress, four pending verification and two blocked.
+
+- 2026-12-29 · First combined JVM pass including simulated Android navigation found 7 failures in 90 cases. Three text editor idling timeouts and four modal navigation problems require diagnosis. No devices used. Two tasks done, three in review, one in progress, two pending verification and two blocked.
 
 - 2026-12-29 · G2-01 isolated archive of aa3b065 plus the seven Gaming model and test files passed 45/45 JVM tests, assembleDebug and lintDebug with 0 errors and 10 warnings. Two tasks done, three in progress, one in review, two pending verification and two blocked.
 

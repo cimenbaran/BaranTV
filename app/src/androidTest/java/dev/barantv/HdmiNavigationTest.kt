@@ -57,7 +57,7 @@ class HdmiNavigationTest {
         fake.state.value = LauncherState(
             apps = listOf(app), inputs = inputs, loading = false, prefs = Prefs(favorites = pinned)
         )
-        ui.setContent { BaranTV(fake.state.collectAsState().value, fake) }
+        ui.setContent { BaranTV(fake.state.collectAsState().value, fake, UnusedGaming) }
         settle()
     }
 
@@ -76,7 +76,7 @@ class HdmiNavigationTest {
             // A dialog owns its own window. Dispatch inside the active test host only.
             val panel = ui.onAllNodesWithText("Switch input").fetchSemanticsNodes().singleOrNull()
             ui.runOnIdle {
-                val root = (panel?.root as? ViewRootForTest)?.view?.rootView ?: ui.activity.window.decorView
+                val root = (panel?.root as? ViewRootForTest)?.testWindow() ?: ui.activity.window.decorView
                 root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
                 root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
             }
@@ -85,7 +85,7 @@ class HdmiNavigationTest {
     }
 
     private fun inputs() {
-        press(UP, RIGHT, RIGHT, RIGHT, RIGHT)
+        press(UP, RIGHT, RIGHT, RIGHT, RIGHT, RIGHT)
         focus("nav.Inputs")
         press(OK)
         ui.onNodeWithTag("nav.Inputs").assertIsSelected()
@@ -189,7 +189,7 @@ class HdmiNavigationTest {
 
     @Test fun preferencesProvideAnAlternativeToHoldingOk() {
         render()
-        press(UP, RIGHT, RIGHT, RIGHT, OK, DOWN, RIGHT, DOWN, DOWN, DOWN)
+        press(UP, RIGHT, RIGHT, RIGHT, RIGHT, OK, DOWN, RIGHT, DOWN, DOWN, DOWN)
         ui.onNodeWithText("Manage favorites").assertIsFocused()
         press(OK)
         ui.onNodeWithText("HDMI 1").assertIsFocused()

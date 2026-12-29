@@ -47,6 +47,10 @@ import androidx.tv.material3.Text
 import androidx.tv.material3.darkColorScheme
 import dev.barantv.*
 import dev.barantv.R
+import dev.barantv.gaming.Gaming
+import dev.barantv.gaming.GamingEvent
+import dev.barantv.ui.gaming.GamingScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
@@ -54,13 +58,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 private enum class Route(val title: String) {
-    HOME("Home"), APPS("Apps"), SEARCH("Search"), SETTINGS("Settings"), INPUTS("Inputs"), RECOVERY("Recovery")
+    HOME("Home"), APPS("Apps"), GAMING("Gaming"), SEARCH("Search"), SETTINGS("Settings"), INPUTS("Inputs"), RECOVERY("Recovery")
 }
 
 internal typealias Manage = (item: LauncherItem, query: String?) -> Unit
 
 @Composable
-fun BaranTV(state: LauncherState, launcher: Launcher) {
+fun BaranTV(state: LauncherState, launcher: Launcher, gaming: Gaming) {
     var route by rememberSaveable { mutableStateOf(Route.HOME) }
     val holder = rememberSaveableStateHolder()
     var selectedApp by rememberSaveable { mutableStateOf<String?>(null) }
@@ -120,6 +124,9 @@ fun BaranTV(state: LauncherState, launcher: Launcher) {
                         when (route) {
                             Route.HOME -> HomeScreen(state, request, active, { go(Route.APPS) }, manage)
                             Route.APPS -> AppsScreen(state, request, active, manage)
+                            Route.GAMING -> {
+                                GamingRoute(gaming, state.network, request, active)
+                            }
                             Route.SEARCH -> SearchScreen(state, request, active, manage)
                             Route.SETTINGS -> SettingsScreen(
                                 state, launcher, request, active, { go(Route.RECOVERY) }, { manage(it, null) }
@@ -148,6 +155,32 @@ fun BaranTV(state: LauncherState, launcher: Launcher) {
                     else if (!state.loading) LaunchedEffect(selectedApp) { close() }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun GamingRoute(gaming: Gaming, network: Network, request: Int, active: Boolean) {
+    val state by gaming.state.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(gaming, network) {
+        gaming.send(GamingEvent.Refresh)
+        onPauseOrDispose { gaming.send(GamingEvent.Leave) }
+    }
+    Box(Modifier.fillMaxSize()) {
+        GamingScreen(state, gaming::send, request, active)
+        val text = state.message
+        if (text != null && !state.launch.visible) {
+            LaunchedEffect(text) {
+                delay(4800)
+                gaming.send(GamingEvent.Dismiss)
+            }
+            Text(
+                text,
+                Modifier.align(Alignment.BottomCenter).padding(10.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .background(Panel, RoundedCornerShape(12.dp)).padding(12.dp),
+                color = Snow, fontSize = 15.sp
+            )
         }
     }
 }
@@ -194,18 +227,21 @@ private fun Header(
     val options = remember { Route.entries.filterNot { it == Route.RECOVERY } }
     val requesters = remember { options.associateWith { FocusRequester() } }
     val density = LocalDensity.current
-    val roomy = LocalWindowInfo.current.containerSize.width / density.density / density.fontScale > 825
+    val logicalWidth = LocalWindowInfo.current.containerSize.width / density.density
+    val roomy = logicalWidth / density.fontScale >= 946
+    val iconsOnly = logicalWidth / density.fontScale < 670
     Row(Modifier.fillMaxWidth().heightIn(min = 42.dp), verticalAlignment = Alignment.CenterVertically) {
         Image(
             painterResource(R.drawable.barantv_logo), "BaranTV",
             Modifier.width(if (roomy) 112.dp else 88.dp).aspectRatio(3f)
         )
-        Spacer(Modifier.width(if (roomy) 39.dp else 8.dp))
+        Spacer(Modifier.width(if (roomy) 19.dp else 8.dp))
         options.forEachIndexed { index, tab ->
             val active = tab == selected
             val icon = when (tab) {
                 Route.HOME -> Icons.Outlined.Home
                 Route.APPS -> Icons.Outlined.GridView
+                Route.GAMING -> Icons.Outlined.SportsEsports
                 Route.SEARCH -> Icons.Outlined.Search
                 Route.INPUTS -> Icons.Outlined.SettingsInputHdmi
                 else -> Icons.Outlined.Settings
@@ -231,21 +267,21 @@ private fun Header(
                 transparent = true
             ) {
                 Row(
-                    Modifier.padding(horizontal = if (roomy) 13.dp else 8.dp, vertical = 7.dp),
+                    Modifier.padding(horizontal = if (roomy) 9.dp else 7.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (roomy) {
-                        Icon(icon, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(7.dp))
+                    if (roomy || iconsOnly) {
+                        Icon(icon, if (iconsOnly) tab.title else null, Modifier.size(if (iconsOnly) 23.dp else 18.dp))
+                        if (roomy) Spacer(Modifier.width(6.dp))
                     }
-                    Text(tab.title, color = if (active) Snow else Color(0xFFDFE7F1),
+                    if (!iconsOnly) Text(tab.title, color = if (active) Snow else Color(0xFFDFE7F1),
                         fontSize = 15.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
                 }
                 if (active) Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomCenter) {
                     Box(Modifier.height(3.dp).fillMaxWidth(.76f).background(accent(), RoundedCornerShape(2.dp)))
                 }
             }
-            if (roomy) Spacer(Modifier.width(8.dp))
+            if (roomy) Spacer(Modifier.width(5.dp))
         }
         Spacer(Modifier.weight(1f))
         val (icon, description) = when (network) {

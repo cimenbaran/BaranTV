@@ -143,8 +143,8 @@ fun RecoveryScreen(
     }
     if (confirming) ConfirmAction(
         "Restore Preferences",
-        "Reset BaranTV appearance, favorites and order, hidden apps, histories and other local settings. " +
-            "Installed apps, accounts and the default Home app will stay unchanged.",
+        "Reset launcher appearance, app and input favorites, hidden apps, launcher histories and settings. " +
+            "Gaming data, installed apps, accounts and default Home will stay unchanged.",
         "Restore", { confirming = false }
     ) {
         confirming = false

@@ -39,3 +39,29 @@ An explicit user action requests the [passthrough channel URI](https://developer
 The Gradle generateArtwork task scales the four masters into generated Android resources automatically. It checks proportions and uses staged bicubic resampling. The 1920 × 1080 wallpaper matches the measured Android surface and requires about 7.91 MiB at four bytes per pixel. A 320 × 180 preview avoids a second large decode. The 432 × 144 logo retains transparency. The TV banner is copied verbatim. Conventional square icons use 48/72/96/144/192 px from mdpi to xxxhdpi. No adaptive foreground mask or reference artwork is packaged. Validate the actual stock launcher’s icon treatment on-device.
 
 Standard builds expose Leanback only. A disabled HOME activity alias is compiled in. Explicitly opting in at build time enables the alias without choosing a default. Recovery targets only an accessible system LauncherX HomeActivity on this firmware. It never sends an implicit HOME back to itself. See [Recovery](RECOVERY.md).
+
+## Gaming integration
+
+The [capability review](GAMING.md) describes the external boundary and reasons for using the standard Moonlight Leanback activity. The [owner decision](MILESTONES.md) defers the physical gates. The application module, wallpaper, icons, input handling, HDMI keys, Launcher DataStore and HOME alias policy are shared or unchanged. No additional runtime streaming dependency.
+
+| Area | Responsibility |
+|---|---|
+| gaming/Gaming.kt | Immutable state, stable local identities and the Gaming and GamingStorage contracts |
+| gaming/LibraryRules.kt and LibraryStore.kt | Validation, atomic edits, identity reconciliation and independent private DataStore |
+| gaming/Evidence.kt | Requested profiles, ordered trial steps, owner-confirmed settings and stability reports |
+| gaming/GamingModel.kt | Main-thread controller, lifecycle, storage serialization, observation expiry and single-flight preflight |
+| gaming/GamingPlatform.kt and AndroidGaming.kt | Exact client entry, active link and selected endpoint validation, socket and external activity boundary |
+| ui/gaming | Hub and child route restoration, one visible focus, game and PC dialogs, manual profile review and event-driven feedback |
+| src/androidTest and src/navigationTest | Shared Compose navigation scenarios with test doubles, plus JVM-only simulated layout review |
+
+The header order is Home, Apps, Gaming, Search, Settings, Inputs. Recovery remains a Settings child. At larger font scales navigation drops decorative icons, then uses labeled icons for very narrow effective widths. The Gaming branch remembers page, origin and item position. G05 temporarily replaces the current child only while checking, dispatching or showing failure. A fast client-only action can complete between frames. No cosmetic wait or invented session status. The client owns all session control.
+
+The independent gaming_library schema 1 uses generated UUIDs, a selected PC and insertion order. Limit 16 PCs, 128 games, 10 unique game requests. The same title can belong to different PCs. Assign an unbound game before opening. Deleting a PC unassigns affected games and clears their requests, preserving the local titles and stars. Reassignment invalidates prior requests. Removal and history changes share an atomic edit. Ambiguous host IDs are dropped on decode and unknown future schemas fail closed. No address in tags, navigation state or reports. Launcher Reset leaves this store intact. Network credentials, pairing codes and actual game play are never stored.
+
+[Android networking permissions](https://developer.android.com/develop/connectivity/network-ops/connecting) include INTERNET for the optional local socket and ACCESS_NETWORK_STATE for route validation and the header. No background service, DNS, subnet discovery, wake or payload. Check only after an explicit request for the selected PC or its item. Require the current non-VPN Wi-Fi or Ethernet link, canonical private IPv4 unicast peer in its own prefix and the same network handle. Only TCP port 47989 is attempted, with a 1.8 s socket timeout and a 3.5 s coroutine budget. Closing the socket cancels the operation. Wi-Fi isolation, custom ports, VPN and routed networks can prevent this check. A client-only handoff does not require it. Endpoint state expires after 30 s and on leaving the foreground. Revisit [local network protections](https://developer.android.com/privacy-and-security/local-network-permission) before increasing the target SDK.
+
+Each launch receives a unique in-process sequence number. Edits, navigation and pause invalidate unfinished work. Resolve the client and verify context again after a probe. Dispatch is a synchronous explicit intent on Main with no host extras. Ignore duplicates through return, with a bounded guard if Android never pauses the activity. Only successful game-context activity dispatch can update the request log. Retry starts from validation. No stream monitoring or client termination.
+
+Performance is the initial request. Evidence is an in-memory owner report for the selected PC, client version/update and local network during this process, expiring after an hour without a new report. Visible context changes invalidate it. The owner must clear it on an unobservable change such as codec, monitor or host configuration. Record manual application before a stable result. Advance through 20, 30, 40, 60, then 80 Mbps. A failed step blocks higher tests. A saved Maximum request can outlive the report and then appears unverified. BaranTV never applies settings or derives live metrics. Use the separate benchmark sheet.
+
+The optional jvmNavigation build flag reuses the real Compose test source with [Robolectric](https://robolectric.org/getting-started/) on API 34, 960 × 540 dp, xhdpi and native graphics. Additional layout tests draw only their own simulated view. This is not a device capture. Default packaging excludes all test code and mockups.

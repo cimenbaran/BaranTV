@@ -41,7 +41,9 @@ if ($manifest -cnotmatch ':allowBackup\([^)]+\)=false' -or $manifest -cnotmatch 
 $permissions = @([regex]::Matches($badging, "(?m)^uses-permission[^:]*: name='([^']+)'") |
     ForEach-Object { $_.Groups[1].Value })
 $allowed = @('android.permission.ACCESS_NETWORK_STATE', "$Package.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
-if ('android.permission.ACCESS_NETWORK_STATE' -cnotin $permissions -or
+if ([int]$code -ge 3) { $allowed += 'android.permission.INTERNET' }
+if (('android.permission.INTERNET' -cin $permissions) -ne ([int]$code -ge 3) -or
+    'android.permission.ACCESS_NETWORK_STATE' -cnotin $permissions -or
     @($permissions | Where-Object { $_ -cnotin $allowed }).Count -gt 0) {
     throw 'Unexpected permission list.'
 }
@@ -51,6 +53,7 @@ $expected = @('com.google.android.apps.tv.launcherx', 'com.tcl.tv', 'android.med
     'android.intent.action.MAIN',
     'android.intent.category.LEANBACK_LAUNCHER', 'android.settings.SETTINGS',
     'android.settings.MANAGE_APPLICATIONS_SETTINGS', 'android.settings.APPLICATION_DETAILS_SETTINGS')
+if ([int]$code -ge 3) { $expected += 'com.limelight' }
 if ($visible.Count -ne $expected.Count -or (Compare-Object $visible $expected -CaseSensitive)) {
     throw 'Unexpected visibility declarations.'
 }
@@ -90,7 +93,7 @@ $archive = [IO.Compression.ZipFile]::OpenRead($file.FullName)
 try {
     $pngs = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
     foreach ($entry in $archive.Entries) {
-        if ($entry.FullName -match '(ui-design|01_home|02_all_apps|03_search|04_app_management|05_settings|06_recovery)') {
+        if ($entry.FullName -match '(ui-design|01_home|02_all_apps|03_search|04_app_management|05_settings|06_recovery|01_gaming_hub|02_game_details|03_pc_connection|04_streaming_settings|05_launch_status)') {
             throw 'Unexpected reference path in APK.'
         }
         if ($entry.Length -lt 24) { continue }

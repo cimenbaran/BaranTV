@@ -67,7 +67,7 @@ class LauncherNavigationTest {
             apps = catalog, prefs = prefs, network = Network.OFFLINE,
             loading = false, stockAvailable = stock
         )
-        ui.setContent { BaranTV(fake.state.collectAsState().value, fake) }
+        ui.setContent { BaranTV(fake.state.collectAsState().value, fake, UnusedGaming) }
         settle()
     }
 
@@ -104,7 +104,7 @@ class LauncherNavigationTest {
         )
         ui.setContent {
             val scaled = Density(LocalDensity.current.density, fontScale = 2f)
-            CompositionLocalProvider(LocalDensity provides scaled) { BaranTV(state, fake) }
+            CompositionLocalProvider(LocalDensity provides scaled) { BaranTV(state, fake, UnusedGaming) }
         }
         settle()
 
@@ -121,7 +121,7 @@ class LauncherNavigationTest {
         press(DOWN)
         focus("recent." + app.id)
         checkLabel("BaranTV")
-        press(UP, UP, RIGHT, RIGHT, RIGHT, OK)
+        press(UP, UP, RIGHT, RIGHT, RIGHT, RIGHT, OK)
         repeat(4) { press(DOWN) }
         ui.onNodeWithText("Accessibility").assertIsFocused()
         checkLabel("Accessibility")
@@ -135,7 +135,7 @@ class LauncherNavigationTest {
 
     @Test fun coldStartReplacesLoadingActionWithFirstPersistedFavorite() {
         fake.state.value = LauncherState()
-        ui.setContent { BaranTV(fake.state.collectAsState().value, fake) }
+        ui.setContent { BaranTV(fake.state.collectAsState().value, fake, UnusedGaming) }
         settle()
         ui.onNodeWithText("Open Apps").assertIsFocused()
         ui.runOnIdle {
@@ -251,7 +251,7 @@ class LauncherNavigationTest {
         settle()
         val dialogRoot = ui.onNodeWithText("Open application").fetchSemanticsNode().root as ViewRootForTest
         ui.runOnIdle {
-            val decor = dialogRoot.view.rootView
+            val decor = dialogRoot.testWindow()
             check(decor !== ui.activity.window.decorView)
             decor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_B))
             decor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_B))
@@ -288,7 +288,7 @@ class LauncherNavigationTest {
         val visible = TvApp("test.quiz/test.quiz.Entry", "Quiz")
         val hidden = TvApp("test.quiet/test.quiet.Entry", "Quiet")
         render(Prefs(hidden = setOf(hidden.id)), listOf(visible, hidden))
-        press(UP, RIGHT, RIGHT, OK)
+        press(UP, RIGHT, RIGHT, RIGHT, OK)
         focus("key.q")
         press(OK)
         ui.onNodeWithTag("search." + visible.id).assertIsDisplayed()
@@ -302,7 +302,7 @@ class LauncherNavigationTest {
     @Test fun unhideLastItemReturnsFocusToTheEmptyDirectoryAction() {
         val hidden = apps.first()
         render(Prefs(hidden = setOf(hidden.id)))
-        press(UP, RIGHT, RIGHT, RIGHT, OK, DOWN, DOWN, RIGHT, DOWN, OK)
+        press(UP, RIGHT, RIGHT, RIGHT, RIGHT, OK, DOWN, DOWN, RIGHT, DOWN, OK)
         ui.onNodeWithText(hidden.label).assertIsFocused()
         press(OK)
         ui.onNodeWithText("Open application").assertDoesNotExist()
@@ -321,7 +321,7 @@ class LauncherNavigationTest {
 
     @Test fun hardwareSearchEditsAndSubmitsOnlyTheFinalQuery() {
         render(catalog = listOf(TvApp("test.q/test.q.Entry", "Quiz")))
-        press(UP, RIGHT, RIGHT, OK)
+        press(UP, RIGHT, RIGHT, RIGHT, OK)
         press(KeyEvent.KEYCODE_Q, KeyEvent.KEYCODE_Z, LEFT, KeyEvent.KEYCODE_U, KeyEvent.KEYCODE_FORWARD_DEL)
         focus("query")
         ui.runOnIdle { assertTrue(events.isEmpty()) }
@@ -398,7 +398,7 @@ class LauncherNavigationTest {
         fun dialogPress(vararg keys: Int) {
             keys.forEach { key ->
                 ui.runOnIdle {
-                    val decor = dialogRoot.view.rootView
+                    val decor = dialogRoot.testWindow()
                     check(decor !== ui.activity.window.decorView)
                     decor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key))
                     decor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, key))
@@ -425,7 +425,7 @@ class LauncherNavigationTest {
 
     private fun recovery(stock: Boolean = true) {
         render(stock = stock)
-        press(UP, RIGHT, RIGHT, RIGHT, OK)
+        press(UP, RIGHT, RIGHT, RIGHT, RIGHT, OK)
         ui.onNodeWithTag("nav.Settings").assertIsSelected()
         press(RIGHT)
         ui.onNodeWithText("Theme").assertIsFocused()
