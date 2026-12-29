@@ -1,6 +1,27 @@
 # BaranTV progress
 
-2026-12-29 · Phase 1 Launcher · **NOT PASSED** · Current work is L3–L4 physical verification. Six tasks done, five pending verification. Phase 2 G0–G4 remain LOCKED. No TV installation, interactive test, screenshot or HOME change has occurred.
+2026-12-29 · Phase 2 development on dev/gaming. **Both acceptance gates NOT PASSED**. Phase 1 implementation preserved at bf5d2bb, six tasks done and five pending verification.
+
+## Owner decision · 2026-12-29
+
+The owner explicitly authorized Phase 2 implementation before Phase 1 physical acceptance. This exception overrides the sequencing clauses in AGENTS, CODEX_GOAL and UI_DESIGN for development, local checks, documentation and Git only. Defer L3–L4 hardware acceptance, installation, G1 and G3. No APK deployment to any target, TV interaction, pairing, streaming or desktop interruption. Ask for availability with a combined acceptance plan before testing. This does not authorize HOME or other system changes.
+
+## Gaming work
+
+| Task | Scope and exit evidence | Owner | Depends on | Status | Evidence / commit | Next step |
+|---|---|---|---|---|---|---|
+| G0-01 | References, current releases, capability matrix and contracts | Lead | Owner exception | DONE | All five 1672 × 941 PNGs and notes inspected, [official releases and boundaries](GAMING.md) | Validate the candidate pair under G0-02 |
+| G0-02 | Installed components, compatibility and authorized setup | Lead | G0-01 | PENDING_VERIFICATION | Local inventory only | Check target and obtain owner approval |
+| G1-01 | Pairing, baseline video, audio and input | Lead | G0-02 | BLOCKED | No pairing or stream | Owner window |
+| G2-01 | Host, catalog, preferences and provenance rules with JVM tests | Core | G0-01 | IN_PROGRESS | Assigned | Review and test |
+| G2-02 | G01–G05, focus, editors and visual states | UI | G0-01 | IN_PROGRESS | Assigned | Integrate with shell |
+| G2-03 | Shell, Android adapters, launch lifecycle, tests and release controls | Lead | G0-01 | IN_PROGRESS | Assigned | Integrate and test |
+| G2-04 | Navigation and Launcher regression scenarios | QA | G0-01 | IN_PROGRESS | Assigned | Compile tests, defer execution |
+| G3-01 | Progressive tests and measured limits | Lead | G1-01 | BLOCKED | No empirical results | Require stable previous stage |
+| G4-01 | Combined acceptance plan and candidate package checks | Lead + QA | G2 | NOT_STARTED | — | Prepare before trials |
+| G4-02 | Physical visual, functional, performance and rollback acceptance | Lead | G1–G4-01 | PENDING_VERIFICATION | None yet | Owner approval, combined trials |
+
+## Launcher work
 
 | Task | Scope and exit evidence | Owner | Depends on | Status | Evidence / commit | Next step |
 |---|---|---|---|---|---|---|
@@ -23,6 +44,8 @@
 - [Device procedure](DEVICE_TESTS.md) and [rollback](RECOVERY.md) describe preflight, exit routes, measurements and the separate opt-in trial. Actual stock return, maintained TV functionality, controller and physical remote, restart, offline behavior, resource measurements, six visual comparisons and owner sign-off are outstanding. No assumption of firmware restrictions until observed.
 
 ## Changelog
+
+- 2026-12-29 · Approved sequencing exception recorded. Reviewed the updated handoff, preserved HDMI scope, checked releases and assigned G2-01 through G2-04 with immutable Library, GamingState and GamingEvent contracts. Phase 2 has one done, four in progress, two pending verification, two blocked and one not started. No new physical evidence.
 
 - 2026-12-29 · Empty public repository, no existing rulesets, issues or linked Projects found. First push eacb55a established dev/launcher. Origin HEAD points there. No merge or settings changes. Owner's full name was omitted from the public AGENTS header, with a local copy retained outside Git. The original extensionless gitignore remains as supplied, with active rules in .gitignore.
 - 2026-12-29 · Implemented L1–L2. Added signed artifact checks, recovery workflow and explicit device targeting. Resolved Windows DataStore test storage incompatibility, dialog focus bleed, remote long press and scrolling along partially visible cells. First ten, then thirteen emulator scenarios passed.

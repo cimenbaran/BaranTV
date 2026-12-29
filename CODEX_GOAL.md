@@ -21,7 +21,7 @@ I will create/configure the GitHub repository named BaranTV. Do NOT create a new
 - Use the existing configured origin if it is the intended BaranTV repository. If missing or ambiguous, ask me for the remote URL; continue local work safely while awaiting it.
 - Preserve existing remote history. Never force-push, overwrite remote changes, or change an unrelated remote.
 - Add appropriate .gitignore rules: Gradle/Android build outputs, local.properties, caches, signing keys, credentials, personal identifiers, pairing codes, private network/device configuration, and diagnostic logs that contain private data.
-- Track relevant source, documentation, test code, the six owner-approved launcher design references and four source branding PNGs. Preserve exact paths and avoid overwriting the supplied originals. Keep dependencies reproducible; do not commit downloaded binaries or large generated artifacts unless explicitly approved.
+- Track relevant source, documentation, test code, all eleven owner-approved Launcher and Gaming design references and four source branding PNGs. Preserve exact paths and avoid overwriting the supplied originals. Keep dependencies reproducible; do not commit downloaded binaries or large generated artifacts unless explicitly approved.
 - Before commits, inspect diff and status. Commit meaningful increments with descriptive messages and phase/milestone prefixes.
 - Push completed, tested increments to the configured GitHub remote using the existing authentication when available. Follow the repository's branch/PR rules; if no rules exist, use a dedicated development branch and merge only through the repository's normal process. Do not assume permission to bypass protections.
 - Record milestone status, validation outcomes and known limitations in the repository. If GitHub authentication or push fails, preserve local commits and notify me instead of claiming success.
@@ -36,7 +36,7 @@ Only start when Phase 1 is complete, its tests have passed, its visual reference
 
 # 4. UI design reference contract
 
-Read the updated `docs/UI_DESIGN.md` in full before implementing the UI. It is the authoritative visual and interaction specification, including screen-by-screen layouts, state, D-pad navigation, settings behaviors, asset integration and acceptance criteria. All six Phase 1 mockups and all four branding assets are already supplied in this handoff package. Use exact names and paths, relative to the repository root:
+Read the updated `docs/UI_DESIGN.md` in full before implementing the UI. It is the authoritative visual and interaction specification, including screen-by-screen layouts, state, D-pad navigation, settings behaviors, asset integration and acceptance criteria. All six Phase 1 mockups, five Phase 2 mockups and all four branding assets are supplied in this complete handoff package. Their presence does not unlock Gaming. Read AGENTS.md, preserve existing progress and follow its execution/coordination rules. Use exact names and paths, relative to the repository root:
 
 Launcher (Phase 1 — approved, supplied):
 - `docs/ui-design/launcher/01_home.png`
@@ -53,14 +53,14 @@ Runtime branding (Phase 1 — supplied, for actual application resources):
 - `assets/branding/tv_banner.png` — 320 × 180 TV app banner.
 - Read included `assets/branding/ASSET_NOTES.md` and `docs/ui-design/launcher/DESIGN_NOTES.md`. Keep supplied originals in the repository; import the runtime artwork into appropriate Android drawable/mipmap resources via reproducible documented steps. Use supported manifest icon/banner configuration. Never bundle the six design mockups as UI bitmaps or mine their app logos.
 
-Gaming (Phase 2 — reserved paths, pending; do not implement early):
+Gaming (Phase 2 — approved, supplied; do not implement early):
 - `docs/ui-design/gaming/01_gaming_hub.png`
 - `docs/ui-design/gaming/02_game_details.png`
 - `docs/ui-design/gaming/03_pc_connection.png`
 - `docs/ui-design/gaming/04_streaming_settings.png`
 - `docs/ui-design/gaming/05_launch_status.png`
 
-At kickoff, verify every Phase 1 path and inspect the actual image files. If a required Phase 1 reference/asset is missing, report the exact path; proceed with independent safe setup and nonvisual logic, but do not invent replacements or claim final visual sign-off. Absence of Gaming references is expected in this package and is not a Phase 1 blocker. Do not create fake Gaming images or ask for them before the launcher is ready.
+At kickoff, verify every Phase 1 path and inspect the actual image files. If a required Phase 1 reference/asset is missing, report the exact path; proceed with independent safe setup and nonvisual logic, but do not invent replacements or claim final visual sign-off. The five Gaming references are supplied for future work; inspect and implement them only after the Phase 1 completion gate. Read docs/ui-design/gaming/DESIGN_NOTES.md at G0. If a Gaming reference is missing, resolve it in Phase 2 without inventing a substitute; it does not block Phase 1.
 
 Approved visual direction: Cinematic Ambient, premium dark blue mountain background, cyan focus outline and restrained glow, original consistent header, real app icons, no ads. The accepted Home design is the original **single horizontal Favorites row**, NOT the later two-row variant. Recovery is the standalone four-card page, not a composite Settings/Recovery screen.
 
@@ -90,7 +90,7 @@ Default launcher:
 - Never leave the TV without a working HOME activity.
 
 Phase 1 milestones:
-L0 — Repository audit, read full goal/UI spec, inspect all ten PNGs and asset notes, ADB/device inventory, baseline RAM/storage, confirm recovery and Git setup.
+L0 — Repository audit, read AGENTS.md and full goal/UI spec, inspect the six Launcher references and four branding PNGs (10 Phase 1 PNGs), ADB/device inventory, baseline RAM/storage, confirm recovery and Git setup. Preserve existing code, milestone tracker and verified progress if resuming.
 L1 — Android project, architecture, application discovery/launch, persistence, input and functional navigation.
 L2 — Import runtime branding assets, establish theme/shell, implement all six approved launcher screens, shared components, D-pad interactions, preferences and conditional/empty/error states according to the UI document.
 L3 — Safe launcher registration, stock fallback and recovery.
@@ -112,22 +112,22 @@ Phase 1 completion gate:
 
 Use official Sunshine host and Moonlight client, not a custom video encoder/decoder or streaming protocol. Start with unmodified versions and verify documentation, current compatible release sources, integration mechanisms and licenses.
 
-Implement an original Gaming Hub integrated into the launcher:
-- Gaming PC online/offline status, host name, connection status.
-- Game library with permitted artwork or fallback; favorites, recent games when supported.
-- Desktop and Steam Big Picture shortcuts.
-- Host discovery and pairing guidance; optional Wake-on-LAN with explicit local configuration.
-- Game Details, PC Connection and Streaming Settings screens. Launch feedback only where useful.
-- Direct game launching and configured game library synchronization only through verified, supported interfaces. If unavailable, implement a configurable local library and a reliable Moonlight app launch flow.
-- Do not rely on brittle UI automation as a permanent feature.
-- Use supported APIs for streaming profile changes; when not exposed, provide accurate Moonlight configuration guidance rather than fake controls.
-- Provide safe return to launcher and clear failure/retry states.
-- No public port forwarding, UPnP port forwarding, firewall disablement, plaintext credentials or secrets in Git.
+Implement the five supplied Gaming screen specifications in Section 6 of docs/UI_DESIGN.md, preserving the original Cinematic Ambient design:
+- G01 Gaming Hub: add Gaming tab between Apps and Search only after Phase 1 gate; real selected PC connection status, Desktop and Steam Big Picture actions, Streaming settings, one horizontally scrolling Your games row, compact history ("Recently played" only if actual play observed; otherwise label launcher-recorded handoffs/launches honestly). Catalog uses supported host entries or owner-editable local library and permitted artwork/neutral fallback; fictional example games/hero artwork are illustrative only. Never crop mockup game covers or present them as installed games.
+- G02 Game Details: permitted cinematic hero/ambient fallback, real name and optional available metadata, Play or explicitly labeled Open Moonlight fallback, favorite membership, requested profile and PC connection state, return to exact origin/focus.
+- G03 PC Connection: two-pane host list/detail, supported local discovery or Moonlight fallback, manual local host configuration with validation, independently observed online/offline/unknown and paired/unpaired/unknown states, Open Moonlight guidance and conditional owner-configured Wake-on-LAN. Trusted local pairing only; owner enters PIN. No broad scanning or secret exposure.
+- G04 Streaming Settings: four profile cards and detail panel with requested resolution/FPS/bitrate, codec, HDR off, audio. Presets: Performance 1080p60/20 Mbps, Balanced 1440p60/30 Mbps, Quality 4K60/40 Mbps, conditional Maximum 4K60/80 Mbps (validate 60 Mbps first). Start with safe baseline before progressive tests; selected profile in mockup is illustrative. Persist requested settings separately from actual applied configuration and measured/verified capability. Use a supported API if verified or accurate manual Moonlight settings guidance; label Open Moonlight vs Open Moonlight settings honestly. Do not apply unsupported settings or claim measured performance from preference selection.
+- G05 Launch Status (conditional): meaningful event-driven preflight/dispatch feedback, bounded wait, cancel before handoff, error/retry/back, duplicate request prevention, restore prior route/focus. Successful external activity dispatch is not evidence of a live stream/game launch. Show “Stream started” only with reliable supported observation, otherwise explicitly report handoff and let Moonlight own streaming. Skip the interim screen if no useful wait exists; never add fake delays, percentages or force-terminate clients/games.
+- Reuse native Compose TV shell, theme, components, stable IDs, responsive layout, D-pad state and existing branding masters. A game hero requires real permitted artwork; no new runtime gaming artwork is supplied. Preserve Launcher app favorites vs game favorites as separate state, all existing preferences, recovery and stock launcher.
+- Verify current official Sunshine/Moonlight documentation, compatible versions, supported integration/license terms and actual target capabilities at G0. Document independent support for discovery, direct launching, settings configuration, pairing/session observation, WOL. Keep capability adapters and honest fallbacks for each. If unavailable, use a configurable local catalog and a reliable Moonlight app launch flow without pretending to launch specific games or change profiles.
+- Never rely on brittle UI automation, reverse engineering, privileged package access or a custom stream protocol as the permanent integration. No public/UPnP port forwarding, firewall disablement, authentication bypass, plaintext credentials or secrets in Git.
+- Provide offline, unknown, unpaired, missing client, empty library, unsupported profile, launch failure/cancel and external-return states. Test state models and focus flows, use bounded local host checks and image caches, and run full Launcher regression after Gaming integration.
+- Compare all implemented Gaming screens to supplied PNGs on the real TV; record any material deviation and conditional G05 decision. Complete the Phase 2 UI checklist and final gate below with actual evidence.
 
 Host/client setup:
 - Inspect existing Sunshine/Moonlight installations first.
 - Install from official sources only, with my approval for privileged installations, drivers or persistent Windows modifications.
-- Configure NVIDIA NVENC and hardware decoding where supported. Verify actual TV codecs and display modes.
+- Configure NVIDIA NVENC and hardware decoding where supported, after approval for any persistent host changes. Verify actual TV codecs and display modes without changing the owner’s monitor arrangement. Do not assume a 4K panel means a stable 4K60 decoder.
 - Pair the host and client; ask me to handle required PIN/authentication.
 - Do not change existing monitor resolution/layout or install virtual display drivers without approval.
 - Wake-on-LAN optional; no BIOS or OS power changes without approval, no automatic PC shutdown.
@@ -143,11 +143,17 @@ Streaming validation, progressively:
 - Determine the highest stable profile on real hardware, compare wired networking if Wi-Fi is insufficient, and document limitations. Do not claim 4K60 until observed.
 
 Phase 2 milestones:
-G0 — Host/client compatibility and approved installation.
-G1 — Pairing and stable baseline stream with input/audio.
-G2 — Gaming Hub reference design and supported integration.
-G3 — Progressive performance benchmarks, optimization and failure handling.
-G4 — Final device validation, documentation, release APK and milestone Git commit/push.
+G0 — Confirm Phase 1 PASS; inspect all five Gaming PNGs and design notes; verify official host/client integration capabilities/versions/licenses and approved installation; establish contracts and truthful fallbacks.
+G1 — Trusted local pairing and stable baseline 1080p60 stream with audio and controller input; record observations.
+G2 — Implement all four required Gaming screens (G01–G04) and conditional G05 according to updated UI spec, real catalog/actions, profiles, capability/state adapters, preferences and native navigation/focus. Add tests and validate Launcher regression.
+G3 — Progressive performance benchmarks, optimization, unsupported profiles, bounded requests, disconnect/failure/cancel and return handling; identify stable profile from real evidence.
+G4 — Final physical-TV validation and side-by-side visual QA, completed Phase 2 checklist, Launcher regression, documentation, reproducible build/release APK and Git commit/push.
+
+Phase 2 completion gate:
+- All four required Gaming screens and meaningful conditional G05 behavior implemented; owner-approved composition and responsive D-pad behavior; G05 may be bypassed only when appropriate and documented.
+- Working verified host/client connection, local pairing flow, catalog/actions, requested profile management, honest Moonlight fallbacks where necessary, recovery from offline/unpaired/missing client/unsupported profiles and external return. No fake session success, changes or measurements.
+- Stable baseline streaming with real video/audio and available controller tested. Progressively test higher profiles where safe, record actual rendering vs streaming resolution/FPS, metrics and highest stable profile. Document if 4K60 or Maximum is not supported or stable, rather than claiming success. Required owner acceptance for material limitations.
+- Physical device UI and performance evidence, full Launcher regression (including existing recovery), Phase 2 UI acceptance checklist, reproducible build and installable APK, known limitations and Git commit/push if available. No claim of completion if mandatory verification remains outstanding.
 
 # 7. Safety, concurrency and user availability
 
@@ -167,13 +173,13 @@ I will continue using my PC and television during development.
 
 Maintain:
 - Full source code and reproducible Gradle setup.
-- Updated `docs/UI_DESIGN.md` and exact design folder structure, six approved Phase 1 reference images, and four original branding source PNGs under `assets/branding/`. Document reproducible runtime asset import and any intentional design decisions.
-- AGENTS.md with architecture, coding and phase rules.
+- Updated `docs/UI_DESIGN.md` and exact design folder structure, six approved Launcher and five approved Gaming reference images, and four original branding source PNGs under `assets/branding/`. Document reproducible runtime asset import and any intentional design decisions. All are supplied now; Gaming execution remains gated.
+- AGENTS.md with architecture, coding, agent coordination, Git and phase rules; maintain docs/MILESTONES.md as live evidence tracker. Preserve any existing tracker, work and test history when applying this updated handoff. Do not reset completed milestones just because specifications were updated.
 - README, architecture and installation guidance.
 - ADB deployment and capability/verification scripts, with configuration excluded from Git if private.
 - Recovery/rollback documentation.
 - Launcher acceptance report and build APK (release artifact location documented; do not commit build output).
-- Gaming setup and benchmark reports only in Phase 2.
+- Gaming setup, capability/integration matrix, visual/functional acceptance and benchmark reports only in Phase 2.
 - Milestone status and known limitations.
 
 Run relevant automated checks, real-device tests in approved windows and code/build verification. Do not fabricate results; clearly distinguish verified, unverified, pending manual, and firmware-limited features.
