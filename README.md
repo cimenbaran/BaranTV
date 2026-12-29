@@ -1,0 +1,36 @@
+# BaranTV
+
+An offline-first Android TV launcher designed for a remote. The first run opens an empty Favorites lane. Choose **Open Apps**, highlight a TV app and hold OK to pin it. Select an app with OK to open it. Use **Settings → Applications** for the same management actions without a long press. Hiding is local to BaranTV. The Android package remains available through **Hidden apps**.
+
+The [milestone tracker](docs/MILESTONES.md) records verified progress and the release gate. The [design contract](docs/UI_DESIGN.md) and [architecture](docs/ARCHITECTURE.md) describe the six launcher screens. Physical acceptance is pending. There is no cloud service, universal content search, voice recording or uninstall control.
+
+## Build on Windows
+
+Use JDK 17 with JAVA_HOME set, Android SDK Platform 35, Build Tools 35.0.0, current platform-tools and PowerShell 7.2+. Set ANDROID_HOME to the SDK or use an ignored local.properties with escaped Windows separators. Run from the repository root.
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+```
+
+Gradle generates the Android resources from assets/branding automatically. The debug artifact is `app/build/outputs/apk/debug/app-debug.apk`. The package is `dev.barantv.debug`. For a distribution build use the local signing helper. Use the initialization command **only once**, when there is no existing signing identity.
+
+```powershell
+.\scripts\Build-Release.ps1 -InitializeKey
+```
+
+Subsequent release builds and offline inspection use these commands.
+
+```powershell
+.\scripts\Build-Release.ps1
+.\scripts\Test-LauncherPackage.ps1 -Apk .\app\build\outputs\apk\release\app-release.apk -Package dev.barantv
+```
+
+Keep the ignored private directory secure. The PKCS12 signing file and Windows user-bound DPAPI secret must remain accessible to sign updates. Back up the signing identity securely before changing machines. A plain Gradle release build without a signing environment produces an unsigned artifact. Never publish private files.
+
+## Installation and use
+
+Follow [the explicit-target checks](docs/DEVICE_TESTS.md) and [rollback guide](docs/RECOVERY.md). Run the dry run first. Substitute `dev.barantv` and the release path for a signed release. The standard build adds a TV app tile and leaves Google TV as Home. Trialing a HOME candidate requires a separate build, approval and verified fallback. Keep only the intended variant on the physical TV. Debug and release have separate data.
+
+Move with the arrows. OK activates a control. Back closes the current editor or panel before returning to the previous section. Reorder a pinned app with Left/Right, save with OK or cancel with Back. Search works locally over visible app names. Use **Settings → System & recovery → Recovery & System** for Android Settings, BaranTV details, stock Home and confirmed local preference reset.
+
+Read [QA evidence](docs/QA_REPORT.md) for verified builds, device limits and outstanding manual tests. Generated APKs, configuration, captures and private evidence stay out of Git.
