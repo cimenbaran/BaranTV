@@ -52,3 +52,9 @@ If neither is available, stop and ask the owner before any further action. Do no
 ## Reset local preferences
 
 **Restore Preferences** is for BaranTV personalization. Cancel leaves state untouched. Confirmation resets appearance, favorites/order, hidden apps, histories and local switches to the app defaults. It cannot restore the Android Home choice, installations, device settings or accounts. Prefer a disposable test profile or an empty new instance for this check. Never reset the owner’s existing preferences without consent.
+
+## Gaming and external client
+
+Launcher reset explicitly excludes the separate Gaming database. Remove individual PCs or titles in Gaming, and confirm **Clear history** for local requests. Removing a PC keeps its games unassigned for later editing. It does not remove a pairing or change anything on the host.
+
+Cancel or Back can stop local preflight before dispatch. If Moonlight has taken over, use its normal controls to disconnect and return. Confirm the intended PC and any remaining running game with the owner. Disconnecting may leave a host application running. Never force-stop a client, terminate a game or power down a machine. Return to the original TV source and recheck sound, remote and Google TV. Any pairing removal, driver, host software, configuration or installation changes need separate approval and a record of the previous state. Do not downgrade to the saved Launcher APK over an integrated release.

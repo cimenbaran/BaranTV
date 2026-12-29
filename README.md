@@ -2,7 +2,15 @@
 
 An offline-first Android TV launcher designed for a remote. The first run opens an empty Favorites lane. Choose **Open Apps**, highlight a TV app and hold OK to pin it. Select an app with OK to open it. Use **Settings → Applications** for the same management actions without a long press. Hiding is local to BaranTV. The Android package remains available through **Hidden apps**.
 
-The [milestone tracker](docs/MILESTONES.md) records verified progress and the release gate. The [design contract](docs/UI_DESIGN.md) and [architecture](docs/ARCHITECTURE.md) describe the six launcher screens. Physical acceptance is pending. There is no cloud service, universal content search, voice recording or uninstall control.
+The [milestone tracker](docs/MILESTONES.md) records verified progress and the release gate. The [design contract](docs/UI_DESIGN.md) and [architecture](docs/ARCHITECTURE.md) describe the six Launcher screens, HDMI extension and five Gaming screens. Physical acceptance is pending. There is no cloud service, universal content search, voice recording or uninstall control.
+
+## Gaming
+
+The [approved exception](docs/MILESTONES.md) permits development while both device acceptance gates remain open. Use **Apps → Gaming** in the header. Under **PC connection** add a trusted PC on the same local network. An explicit check can test its default Sunshine TCP endpoint. The normal Launcher works without a network. Pairing, discovery and streaming belong to the official external Moonlight client.
+
+Use **Add game** for a local title. Select a game to assign or edit its PC, mark it as a favorite, remove it or open Moonlight. Choose the correct computer and item in Moonlight, including Desktop and Steam Big Picture. **Moonlight requests** records up to ten local game handoffs. A handoff gives no play-time or streaming data.
+
+**Streaming settings** previews four presets. OK saves a request only. Start at Performance and apply settings manually in Moonlight. **Validation** records owner observations during a supervised test. Read the [capability matrix and setup](docs/GAMING.md) and [combined acceptance plan](docs/ACCEPTANCE_PLAN.md) before testing. No stream quality or direct game launch is certified.
 
 ## HDMI inputs
 
@@ -17,6 +25,8 @@ Use JDK 17 with JAVA_HOME set, Android SDK Platform 35, Build Tools 35.0.0, curr
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
 ```
+
+For an additional headless API 34 run of the navigation scenarios and local Gaming layout samples, use `.\gradlew.bat -PjvmNavigation=true :app:testDebugUnitTest`. This opt-in path uses Robolectric and fixture data. It requires no Android deployment. Reports and simulated frames live under `app/build/reports`. Device execution and TV approval are separate.
 
 Gradle generates the Android resources from assets/branding automatically. The debug artifact is `app/build/outputs/apk/debug/app-debug.apk`. The package is `dev.barantv.debug`. For a distribution build use the local signing helper. Use the initialization command **only once**, when there is no existing signing identity.
 

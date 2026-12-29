@@ -1,4 +1,36 @@
-# Launcher verification
+# BaranTV verification
+
+## Combined 2.0.0 candidate · 2026-12-29 · d61016f
+
+The [owner-approved exception](MILESTONES.md) permits implementation and offline verification. The [combined acceptance plan](ACCEPTANCE_PLAN.md) lists the unexecuted steps. Both gates remain **NOT PASSED**. No ADB access, deployment to a TV or emulator, pairing, host endpoint probing, external client dispatch, streaming, capture of a user screen, display changes or HOME changes occurred in this phase.
+
+| Offline check | Result |
+|---|---|
+| Source assets | Fifteen Git blobs match the supplied PNGs. All five Gaming designs and notes reviewed before implementation. |
+| Standard Windows wrapper tasks | `:app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug` succeeded. 59 JVM tests, 0 failed or skipped. Lint had 0 errors and 11 dependency/tool version notices. The instrumentation APK was compiled only. |
+| Headless rerun | `.\gradlew.bat --max-workers=2 -PjvmNavigation=true :app:testDebugUnitTest` passed 95/95 with no errors or skips. Those comprise the same 59 tests plus 34 shared Compose navigation cases and two JVM rendering cases. No Android instrumentation runner on a device. |
+| Logic | 31 pre-existing Launcher, HDMI and UI logic cases, 12 Gaming catalog and storage cases, 2 profile rules cases, 14 controller and platform policy cases. Simulated reachability, denied actions, repeated OK, stale callbacks, retry, timeout, activity return and evidence expiry. No packets or real client required. |
+| Navigation | 18 Launcher, 6 HDMI and 10 Gaming cases ran in Robolectric API 34 with fixtures. App selection, management, remote key handling, restoration, favorite ordering, HDMI alternatives, editor validation, handoff/cancel and profile gates exercised. The test harness supplies dialog window activation on Robolectric when absent. No focus selection is simulated by that callback. |
+| Visual review | Two 1920 × 1080 fixture runs at 960 × 540 dp, font factors 1 and 2, native graphics. Reviewed G01–G05, including checking and error states. The local samples are generated under `app/build/reports/gaming-render`. They use test titles and simulated client state. These are software renders, never TCL screenshots. |
+| Tooling | PowerShell scripts parsed successfully. The offline comparison script produced six Launcher sections, five Gaming sections, and four for an explicit immediate handoff in a scratch directory. Device commands remain unexecuted. |
+
+The first integrated JVM run recorded 7 failures in 90 cases. Three focused editor tests timed out even with manual clock advancement. A known [Robolectric dialog measurement issue](https://github.com/robolectric/robolectric/issues/8460) matched the failure. Letting the content size the TV editor fixed it with normal clocks. Four Launcher and HDMI panel cases needed the simulation's missing window activation. The complete suite then passed. Visual inspection found an oversized Game Details strip, a wrapped action and a clipped initial PC card with enlarged text. Adjusted weights and spacing and added geometry assertions. All 95 passed again.
+
+| Screen | Implemented behavior and review decision | Pending physical evidence |
+|---|---|---|
+| G01 | Selected PC, three quick actions, five standard-width titles, single scrolling row, local request history and confirmation. Neutral cards use the real local title. | Real catalog, long labels, couch readability, physical remote and controller |
+| G02 | Shared ambient fallback and game title, explicit Open Moonlight, separate star, edit/remove and compact profile and PC strip. No licensed game art supplied. | IME, title entry, actual return and durable edits |
+| G03 | Two panes, stored PC selection, private numeric address validation and single-port check. Pairing and discovery delegated to Moonlight. No WOL dispatch. | Actual trusted LAN, pairing, unavailability and external client behavior |
+| G04 | Four requests, preview separated from selection, manual workflow, owner reports, conditional 60 Mbps step before Maximum. | Applied codec, supported presets and measured results |
+| G05 | Event-driven preflight, cancel, failure and retry with origin restoration. Fast handoffs may omit an interim frame. No simulated stream confirmation. | Client reaction, external activity return, genuine failure and launch timing |
+
+### Release audit
+
+The standard signed candidate is `app/build/outputs/apk/release/app-release.apk`, package `dev.barantv`, version 2.0.0 (3), 4,282,853 bytes. SHA-256 is `B701AACB4566170C3EA5E7EF4FC641D7E2549578E698E32C335B76387BDC6B76`. The existing signing helper built the R8 release with no key or HOME initialization. APK v2 signature verified and the signing certificate matched 1.1.0. The release audit confirmed nine branding PNGs, Leanback entry, disabled HOME alias, no full-size mockups, expected scoped visibility and the reviewed permission set including INTERNET for a selected local TCP endpoint. Debug and preserved standalone audits passed separately. Build products and credentials remain local.
+
+### Benchmark status
+
+No baseline or higher step ran. Highest stable profile, actual rendering resolution, delivered stream, latency, frame drops, decoder, audio, controller and network limits are **unknown**. No 4K60 claim. Use [the staged evidence sheet](ACCEPTANCE_PLAN.md#streaming-trials--f). Official version and license review and capability decisions are in [Gaming](GAMING.md).
 
 ## L0-01 · Read-only baseline, 2026-12-29
 
@@ -20,9 +52,9 @@ ADB resolution only: Google TV LauncherX HomeActivity is default. Android Settin
 - Optional microphone, unsupported content search, storage totals, third-party artwork and uninstall are omitted. Keyboard edits, local app search, app info and hidden-app recovery are provided. The four action cards include honest stock guidance on unsupported systems.
 - The release package audit checks signature, manifest permissions, HOME disabled, icon/banner bindings, compiled resource dimensions and absence of full-size masters or reference mockups. The preflight dry run sees Google TV as default. An approved physical installation has not occurred.
 
-## Current release 1.1.0 (version code 2) · HDMI favorites · f70cddd
+## Preserved Launcher release 1.1.0 (version code 2) · HDMI favorites · f70cddd
 
-The signed APK is at `app/build/outputs/apk/release/app-release.apk`, 3,893,745 bytes, SHA-256 `CA8EF4D11218FDA0B317E24114034F9965BF2537F0967BA2076E5B565351F924`. Earlier measurements below refer to 1.0.0. The 1.1.0 build and checks ran on 2026-12-29.
+The original signed APK was preserved at `work/BaranTV-1.1.0.apk` before building the combined candidate, 3,893,745 bytes, SHA-256 `CA8EF4D11218FDA0B317E24114034F9965BF2537F0967BA2076E5B565351F924`. Earlier measurements below refer to 1.0.0. The 1.1.0 build and checks ran on 2026-12-29.
 
 - Unit tests passed 31/31, including six new input tests. Debug lint reported 0 errors and 11 dependency notices. The explicitly targeted Android 14 emulator ran the entire debug instrumentation suite in 70.113 s with 24/24 passing. Six scenarios cover input refresh, signal changes without switching, explicit requests, pin/open/unpin, a missing port, access from Settings and mixed reordering. The switch tests dispatch to a test double.
 - The signed standard release built with R8. Its signature, permissions, scoped visibility, nine branding resources and disabled HOME alias passed inspection. Upgrade over 1.0.0 on the isolated emulator succeeded. One cold start took 1,507 ms with PSS 39,949 KiB shortly after launch. On that non-TV Android image the Inputs tab showed the remote fallback and a Refresh button. No simulated ports appeared in the signed release.

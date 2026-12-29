@@ -8,17 +8,19 @@ The owner explicitly authorized Phase 2 implementation before Phase 1 physical a
 
 ## Gaming work
 
+Phase 2 implementation and noninteractive verification are complete. Four tasks done, four pending verification and two blocked on approved physical setup and trials. The [combined plan](ACCEPTANCE_PLAN.md) is ready for scheduling. The [signed candidate record](QA_REPORT.md#release-audit) covers `app/build/outputs/apk/release/app-release.apk` from d61016f. The one-row Home, mixed HDMI pins, standalone Recovery, device safety policy and earlier evidence remain in place.
+
 | Task | Scope and exit evidence | Owner | Depends on | Status | Evidence / commit | Next step |
 |---|---|---|---|---|---|---|
 | G0-01 | References, current releases, capability matrix and contracts | Lead | Owner exception | DONE | All five 1672 × 941 PNGs and notes inspected, [official releases and boundaries](GAMING.md) · aa3b065 | Validate the candidate pair under G0-02 |
 | G0-02 | Installed components, compatibility and authorized setup | Lead | G0-01 | PENDING_VERIFICATION | Local inventory only | Check target and obtain owner approval |
 | G1-01 | Pairing, baseline video, audio and input | Lead | G0-02 | BLOCKED | No pairing or stream | Owner window |
 | G2-01 | Host, catalog, preferences and provenance rules with JVM tests | Core | G0-01 | DONE | c7c12fb · 14 additional JVM tests including DataStore, bounded history, host identity and profile policy | Integrate with G2-02 and G2-03 |
-| G2-02 | G01–G05, focus, editors and visual states | UI | G0-01 | PENDING_VERIFICATION | Five native screens reviewed at 1× and 2× text using JVM fixtures | Physical comparison, remote and IME validation |
-| G2-03 | Shell, Android adapters, launch lifecycle, tests and release controls | Lead | G0-01 | PENDING_VERIFICATION | 14 controller and platform policy tests passed, Launcher retained | Check on-device resolver, LAN and real return |
-| G2-04 | Navigation and Launcher regression scenarios | QA | G0-01 | DONE | 34 shared navigation tests plus 2 JVM rendering tests passed. Instrumentation APK built | Hardware and Android execution tracked by G4-02 |
+| G2-02 | G01–G05, focus, editors and visual states | UI | G0-01 | PENDING_VERIFICATION | d61016f · Five native screens reviewed at 1× and 2× text using JVM fixtures | Physical comparison, remote and IME validation |
+| G2-03 | Shell, Android adapters, launch lifecycle, tests and release controls | Lead | G0-01 | PENDING_VERIFICATION | d61016f · 14 controller and platform policy tests passed, Launcher retained | Check on-device resolver, LAN and real return |
+| G2-04 | Navigation and Launcher regression scenarios | QA | G0-01 | DONE | d61016f · 34 shared navigation tests plus 2 JVM rendering tests passed. Instrumentation APK built | Hardware and Android execution tracked by G4-02 |
 | G3-01 | Progressive tests and measured limits | Lead | G1-01 | BLOCKED | No empirical results | Require stable previous stage |
-| G4-01 | Combined acceptance plan and candidate package checks | Lead + QA | G2 | IN_PROGRESS | Combined matrix drafted | Verify signed candidate and review plan |
+| G4-01 | Combined acceptance plan and candidate package checks | Lead + QA | G2 | DONE | d61016f · Standard signed 2.0.0 (3) verified, combined matrix and rollback reviewed | Ask for availability, no automatic deployment |
 | G4-02 | Physical visual, functional, performance and rollback acceptance | Lead | G1–G4-01 | PENDING_VERIFICATION | None yet | Owner approval, combined trials |
 
 ## Launcher work
@@ -37,13 +39,27 @@ The owner explicitly authorized Phase 2 implementation before Phase 1 physical a
 | L4-02 | Release and physical acceptance | Lead | L1–3 | PENDING_VERIFICATION | [QA report](QA_REPORT.md) · release 1.1.0 from f70cddd built locally | Owner test window and hardware acceptance required |
 | L4-03 | HDMI regression and package verification | QA | L1-03, L2-03 implementation | DONE | f70cddd · 31 JVM and 24 emulator tests passed, signed release verified | See physical checks in L4-02 |
 
-## Gate evidence
+## Phase 2 gate · NOT PASSED
+
+| Milestone | Current state | Exit requirements and remaining evidence |
+|---|---|---|
+| G0 | PENDING_VERIFICATION | Official source, integration matrix and designs checked. Confirm installed versions, device compatibility and authorized setup. |
+| G1 | BLOCKED | Owner-led local pairing, sustained 1080p60 video, audio and available controller still required. |
+| G2 | PENDING_VERIFICATION | All five screens and integration implemented. Local checks passed. Real client, LAN, remote/IME, UI comparison and Launcher/HDMI regression on TCL remain open. |
+| G3 | BLOCKED | No stable profile established. Require approved trials, real metrics, rendering vs delivery and acceptance of limits. |
+| G4 | PENDING_VERIFICATION | Local release and plan ready. Physical recovery, both checklist reviews, performance evidence and owner sign-off still required. |
+
+Section 8 of UI_DESIGN remains open for physical evidence. The pre-gate coding order is an owner-approved exception, never retrospective evidence of gate passage. The client handoff, optional wake limitation, manual settings and no-art fallback are documented in [Gaming](GAMING.md).
+
+## Phase 1 gate evidence · NOT PASSED
 
 - Build, release, offline audit, emulator navigation, preference writes and smoke tests are documented in [QA_REPORT.md](QA_REPORT.md). All ten handoff PNGs checked against Git. The initial UI checklist item is complete. The hardware-dependent items in [UI_DESIGN.md](UI_DESIGN.md) stay open.
-- First requested window is about 20 minutes. Only one operator may install the standard signed release, exercise the TV remote flow, launch and return, test fresh BaranTV preference reset, collect approved launcher-only frames and check recovery. No change to default HOME or TV reboot is included. Await explicit owner agreement before starting.
+- The original Launcher-only estimate was about 20 minutes. Use the expanded [combined plan](ACCEPTANCE_PLAN.md) for future windows. Only one operator may install the standard signed release, exercise the TV remote flow, launch and return, test fresh BaranTV preference reset, collect approved launcher-only frames and check recovery. No change to default HOME or TV reboot is included. Await explicit owner agreement before starting.
 - [Device procedure](DEVICE_TESTS.md) and [rollback](RECOVERY.md) describe preflight, exit routes, measurements and the separate opt-in trial. Actual stock return, maintained TV functionality, controller and physical remote, restart, offline behavior, resource measurements, six visual comparisons and owner sign-off are outstanding. No assumption of firmware restrictions until observed.
 
 ## Changelog
+
+- 2026-12-29 · G4-01 reviewed after d61016f. The candidate signature matches the preserved 1.1.0 baseline and the standard HOME alias is disabled. Published aa3b065, c7c12fb and d61016f to the dedicated dev/gaming branch. No device deployments, host changes or physical evidence. G4-02 awaits owner availability.
 
 - 2026-12-29 · Integrated Gaming in version 2.0.0, code 3. After editor sizing, test window activation, detail strip and enlarged type fixes, all 95 JVM checks passed, including the full Launcher and HDMI regression. Standard debug, instrumentation assembly and 59 regular JVM tests passed. Debug lint had 0 errors and 11 version notices. Three Gaming tasks done, one in progress, four pending verification and two blocked.
 
