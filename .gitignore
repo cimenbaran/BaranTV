@@ -1,0 +1,81 @@
+# BaranTV — Android / Kotlin / Gradle
+
+# Gradle and Android build outputs
+.gradle/
+.kotlin/
+**/build/
+**/.cxx/
+**/.externalNativeBuild/
+**/bin/
+out/
+*.apk
+*.aab
+*.apks
+*.dex
+*.class
+
+# Local SDK and machine-specific configuration
+local.properties
+.gradle-local.properties
+*.local.properties
+*.local.json
+*.local.toml
+
+# Android Studio / IntelliJ and editor state
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+
+# Signing keys, credentials and private configuration
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.key
+keystore.properties
+signing.properties
+secrets.properties
+secrets.json
+credentials.json
+.env
+.env.*
+!.env.example
+!.env.template
+adbkey
+adbkey.pub
+
+# Private diagnostics, local ADB/device data and pairing information
+/private/
+/local/
+/diagnostics/
+/logs/
+/captures/
+/test-artifacts/
+/device-dumps/
+/adb-local/
+/pairing/
+*.log
+*.hprof
+*.trace
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Keep versioned:
+# Gradle wrapper (including gradle-wrapper.jar), build scripts and shared
+# gradle.properties, source and tests, AGENTS.md, CODEX_GOAL.md,
+# docs/UI_DESIGN.md, docs/ui-design/, assets/branding/, Android resources.
+# Do not store passwords, pairing codes or private IP/device IDs in tracked files.
+/work/
+*.pem
+*.jceks
+*.idsig
+*.local.ps1
+google-services.json
