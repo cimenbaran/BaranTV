@@ -1,0 +1,33 @@
+# Launcher architecture
+
+## Build and boundaries
+
+One Android application module, namespace `dev.barantv`. Java 17, Gradle 8.13, Android Gradle Plugin 8.10.0, Kotlin 2.1.21, compile and target API 35, minimum 28. The versions in the build scripts are pinned. The Gradle distribution is checksum-pinned and the wrapper JAR was verified against the published SHA-256. Android Studio is optional. [AGP compatibility](https://developer.android.com/build/releases/agp-8-10-0-release-notes) and [Compose for TV](https://developer.android.com/jetpack/androidx/releases/tv) informed the toolchain choice.
+
+| Path under app/src/main/java/dev/barantv | Responsibility |
+|---|---|
+| Contract.kt | Immutable activity identity, network, preferences, state, events and Launcher boundary |
+| MainActivity.kt | Single task, lifecycle-aware collection and resume refresh |
+| core/LauncherModel.kt | Conflated refresh requests and mutex-serialized preference updates, dispatch and feedback |
+| core/AppCatalog.kt, Catalog.kt | Scoped Leanback discovery, deterministic sort and local ranked search |
+| core/AndroidActions.kt, Actions.kt | Resolve a supported action, verify its exact target, then dispatch or report a failure |
+| core/PreferenceStore.kt, PreferenceRules.kt | Atomic DataStore edits and local reconciliation |
+| core/IconCache.kt, NetworkMonitor.kt | 4 MiB LRU with at most two simultaneous loads, connectivity callbacks |
+| ui/BaranTV.kt, Theme.kt, Navigation.kt | Shared TV shell, tokens, focus management, device clock and wallpaper |
+| ui/Home.kt, Apps.kt, AppCards.kt | One horizontal favorites lane, compact recents, adaptive lazy grid, banner or icon and initials fallback |
+| ui/Search.kt, SearchInput.kt, Management.kt | Local keyboard and results, app actions and cancellable reorder draft |
+| ui/Settings.kt, Recovery.kt | Settings categories, application directory and independent four-card recovery route |
+
+## Interaction and storage
+
+The UI collects one state stream and sends events through Launcher. Short-lived route and focus state is saveable. A tile’s ID uses the full component name. The current item’s ordinal supplies the fallback if it disappears. Lazy layouts reveal pending destinations before focus. The header separates selection from focus. An OK hold, or the platform long-press event, opens management and suppresses the release. The menu in Applications works without a hold.
+
+The app reads local Leanback activities, excludes itself and skips inaccessible components. Package changes and resume trigger refreshes. Empty or failed reads cannot erase personalization. Searches match normalized labels, including Turkish dotted and dotless I. Completed searches and successful BaranTV launch requests are capped at ten each. Turning off search history stops collection and display. The two histories can be independently erased.
+
+DataStore schema 1 supplies defaults for missing fields and blocks writes on an unknown newer schema. Corruption recovery returns defaults with feedback. A successful Reset advances a revision so the UI goes Home only after the write. Default settings are cinematic dark, mountain wallpaper, cyan accent, 24-hour clock, date, focus animation, recent launches and search history on. Reduced motion and high visibility are off. Both suppress motion when enabled. All collections start empty. There is no upload, usage access, package management permission or microphone. ACCESS_NETWORK_STATE allows the header to report the current transport.
+
+## Artwork and safety
+
+The Gradle generateArtwork task scales the four masters into generated Android resources automatically. It checks proportions and uses staged bicubic resampling. The 1920 × 1080 wallpaper matches the measured Android surface and requires about 7.91 MiB at four bytes per pixel. A 320 × 180 preview avoids a second large decode. The 432 × 144 logo retains transparency. The TV banner is copied verbatim. Conventional square icons use 48/72/96/144/192 px from mdpi to xxxhdpi. No adaptive foreground mask or reference artwork is packaged. Validate the actual stock launcher’s icon treatment on-device.
+
+Standard builds expose Leanback only. A disabled HOME activity alias is compiled in. Explicitly opting in at build time enables the alias without choosing a default. Recovery targets only an accessible system LauncherX HomeActivity on this firmware. It never sends an implicit HOME back to itself. See [Recovery](RECOVERY.md).

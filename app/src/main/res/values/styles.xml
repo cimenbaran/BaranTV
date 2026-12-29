@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name" translatable="false">BaranTV</string>
+    <style name="Theme.BaranTV" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#050E19</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:colorAccent">#00DDEB</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>
