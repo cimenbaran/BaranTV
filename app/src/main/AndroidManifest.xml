@@ -5,6 +5,10 @@
 
     <queries>
         <package android:name="com.google.android.apps.tv.launcherx" />
+        <package android:name="com.tcl.tv" />
+        <intent>
+            <action android:name="android.media.tv.TvInputService" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />

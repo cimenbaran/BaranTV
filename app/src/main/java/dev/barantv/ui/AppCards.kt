@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.SettingsInputHdmi
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,10 +20,25 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import dev.barantv.Event
+import dev.barantv.HdmiInput
+import dev.barantv.InputStatus
+import dev.barantv.LauncherItem
 import dev.barantv.TvApp
 
 @Composable
-internal fun AppArt(app: TvApp, modifier: Modifier) {
+internal fun AppArt(app: LauncherItem, modifier: Modifier) {
+    if (app is HdmiInput) {
+        Box(modifier, contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.SettingsInputHdmi, app.status.description, Modifier.size(52.dp),
+                tint = when (app.status) {
+                    InputStatus.CONNECTED -> accent()
+                    InputStatus.STANDBY -> Snow
+                    else -> Muted
+                })
+        }
+        return
+    }
+    if (app !is TvApp) return
     val launcher = LocalLauncher.current
     val art by produceState<ImageBitmap?>(null, app, launcher) {
         value = null
@@ -45,17 +61,21 @@ internal fun AppArt(app: TvApp, modifier: Modifier) {
 
 @Composable
 internal fun AppCard(
-    app: TvApp,
+    app: LauncherItem,
     modifier: Modifier,
     manage: Manage,
     compact: Boolean = false,
     markFavorite: Boolean = false,
-    query: String? = null
+    query: String? = null,
+    showSignal: Boolean = false
 ) {
     val launcher = LocalLauncher.current
     val favorite = markFavorite && app.id in LocalPrefs.current.favorites
     Control(
-        onClick = { launcher.send(Event.Open(app.id, query)) },
+        onClick = {
+            if (app is HdmiInput && app.status == InputStatus.UNAVAILABLE) manage(app, null)
+            else launcher.send(Event.Open(app.id, query))
+        },
         onHold = { manage(app, query) },
         modifier = modifier
     ) {
@@ -76,7 +96,13 @@ internal fun AppCard(
             ) {
                 AppArt(app, Modifier.weight(1f).fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
-                Text(app.label, color = Snow, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(app.label, color = Snow, fontSize = if (showSignal) 19.sp else 13.sp,
+                    fontWeight = if (showSignal) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (showSignal && app is HdmiInput) {
+                    Text(app.status.description, fontSize = 14.sp, color = Muted, maxLines = 1)
+                    Spacer(Modifier.height(9.dp))
+                }
             }
         }
         if (favorite) {

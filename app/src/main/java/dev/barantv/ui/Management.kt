@@ -23,6 +23,9 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import dev.barantv.Event
 import dev.barantv.LauncherState
+import dev.barantv.HdmiInput
+import dev.barantv.InputStatus
+import dev.barantv.LauncherItem
 import dev.barantv.TvApp
 
 internal fun shiftFavorite(ids: List<String>, target: String, delta: Int): List<String> {
@@ -35,7 +38,7 @@ internal fun shiftFavorite(ids: List<String>, target: String, delta: Int): List<
 private enum class Action { OPEN, PIN, ORDER, HIDE, INFO }
 
 @Composable
-internal fun Management(app: TvApp, state: LauncherState, query: String?, close: () -> Unit) {
+internal fun Management(app: LauncherItem, state: LauncherState, query: String?, close: () -> Unit) {
     val launcher = LocalLauncher.current
     val favorites = state.prefs.favorites
     val pin = app.id in favorites
@@ -43,12 +46,14 @@ internal fun Management(app: TvApp, state: LauncherState, query: String?, close:
     var draft by remember(app.id, favorites) { mutableStateOf<List<String>?>(null) }
     val actions = buildList {
         if (!hidden) {
-            add(Action.OPEN)
+            if (app !is HdmiInput || app.status != InputStatus.UNAVAILABLE) add(Action.OPEN)
             add(Action.PIN)
             if (pin) add(Action.ORDER)
         }
-        add(Action.HIDE)
-        add(Action.INFO)
+        if (app is TvApp) {
+            add(Action.HIDE)
+            add(Action.INFO)
+        }
     }
     val nav = rememberNavigation(actions.first().name)
     LaunchedEffect(actions) {
@@ -107,7 +112,8 @@ internal fun Management(app: TvApp, state: LauncherState, query: String?, close:
                         Column {
                             Text(app.label, color = Snow, fontWeight = FontWeight.SemiBold,
                                 fontSize = 22.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            app.version?.takeIf { it.isNotBlank() }?.let {
+                            if (app is HdmiInput) Text(app.status.description, color = Muted, fontSize = 14.sp)
+                            (app as? TvApp)?.version?.takeIf { it.isNotBlank() }?.let {
                                 Text("Version $it", color = Muted, fontSize = 14.sp, maxLines = 1,
                                     overflow = TextOverflow.Ellipsis)
                             }
@@ -118,7 +124,8 @@ internal fun Management(app: TvApp, state: LauncherState, query: String?, close:
                         key(action) {
                             val order = draft
                             val (icon, label) = when (action) {
-                                Action.OPEN -> Icons.Outlined.PlayArrow to "Open application"
+                                Action.OPEN -> if (app is HdmiInput) Icons.Outlined.SettingsInputHdmi to "Switch input"
+                                    else Icons.Outlined.PlayArrow to "Open application"
                                 Action.PIN -> if (pin) Icons.Outlined.Star to "Remove from favorites"
                                     else Icons.Outlined.StarBorder to "Add to favorites"
                                 Action.ORDER -> Icons.Outlined.SwapHoriz to if (order == null) "Reorder"
@@ -147,8 +154,8 @@ internal fun Management(app: TvApp, state: LauncherState, query: String?, close:
                     val order = draft
                     if (order != null) {
                         val ordinal = order.indexOf(app.id)
-                        val left = state.apps.find { it.id == order.getOrNull(ordinal - 1) }
-                        val right = state.apps.find { it.id == order.getOrNull(ordinal + 1) }
+                        val left = state.findItem(order.getOrNull(ordinal - 1))
+                        val right = state.findItem(order.getOrNull(ordinal + 1))
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             left?.let { AppArt(it, Modifier.size(42.dp)) }
                             Spacer(Modifier.weight(1f))

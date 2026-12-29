@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.media.tv.TvContract
 import android.net.Uri
 import android.provider.Settings
 
@@ -24,10 +25,17 @@ internal fun ActivityInfo.asCandidate(context: Context): Candidate {
     )
 }
 
-internal class AndroidActions(private val context: Context) : ActionDriver {
+internal class AndroidActions(private val context: Context, private val inputs: TvInputs) : ActionDriver {
     private val pm = context.packageManager
 
     private fun intent(target: Target) = when (target) {
+        // The untyped URI opens a browser on the G10. Keep both MIME type and exact TV package.
+        is Target.Hdmi -> Intent(Intent.ACTION_VIEW)
+            .setDataAndType(
+                TvContract.buildChannelUriForPassthroughInput(target.inputId),
+                TvContract.Channels.CONTENT_ITEM_TYPE
+            )
+            .setPackage(TV_PLAYER_PACKAGE)
         is Target.App -> leanback().setPackage(target.component.substringBefore('/'))
         is Target.Details -> Intent(
             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -54,6 +62,7 @@ internal class AndroidActions(private val context: Context) : ActionDriver {
     }
 
     override fun start(target: Target, component: String): Boolean {
+        if (target is Target.Hdmi && !inputs.stillPresent(target.inputId)) return false
         val exact = ComponentName.unflattenFromString(component) ?: return false
         val request = intent(target).setComponent(exact).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (target is Target.App || target == Target.Stock) {

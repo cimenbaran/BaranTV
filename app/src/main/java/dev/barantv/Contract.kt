@@ -3,15 +3,33 @@ package dev.barantv
 import android.graphics.Bitmap
 import kotlinx.coroutines.flow.StateFlow
 
-// id is ComponentName.flattenToString(). All collections are immutable snapshots.
+// Apps keep their flattened component names. Input keys occupy a separate namespace.
+sealed interface LauncherItem {
+    val id: String
+    val label: String
+}
+
+private const val HDMI_PREFIX = "hdmi:"
+fun String.isHdmiKey(): Boolean = startsWith(HDMI_PREFIX) && length > HDMI_PREFIX.length
+
+enum class InputStatus { CONNECTED, STANDBY, DISCONNECTED, UNKNOWN, UNAVAILABLE }
+
+data class HdmiInput(
+    val inputId: String,
+    override val label: String,
+    val status: InputStatus
+) : LauncherItem {
+    override val id get() = HDMI_PREFIX + inputId
+}
+
 data class TvApp(
-    val id: String,
-    val label: String,
+    override val id: String,
+    override val label: String,
     val version: String? = null,
     val installedAt: Long? = null,
     val system: Boolean = false,
     val updatedAt: Long = 0
-)
+) : LauncherItem
 
 enum class Network { UNKNOWN, OFFLINE, WIFI, ETHERNET, ONLINE }
 enum class Accent { CYAN, PURPLE, BLUE, GREEN, ORANGE, PINK }
@@ -45,7 +63,9 @@ data class LauncherState(
     val error: String? = null, // refresh/read failure
     val message: String? = null, // actionable feedback, cleared with Dismiss
     val stockAvailable: Boolean = false,
-    val resetRevision: Long = 0
+    val resetRevision: Long = 0,
+    val inputs: List<HdmiInput> = emptyList(),
+    val inputError: String? = null
 )
 
 sealed interface Event {
@@ -62,6 +82,7 @@ sealed interface Event {
     data object ClearSearches : Event
     data object Reset : Event
     data object Refresh : Event
+    data object RefreshInputs : Event
     data object Dismiss : Event
 }
 

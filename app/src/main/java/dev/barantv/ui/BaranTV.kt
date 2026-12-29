@@ -54,10 +54,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 private enum class Route(val title: String) {
-    HOME("Home"), APPS("Apps"), SEARCH("Search"), SETTINGS("Settings"), RECOVERY("Recovery")
+    HOME("Home"), APPS("Apps"), SEARCH("Search"), SETTINGS("Settings"), INPUTS("Inputs"), RECOVERY("Recovery")
 }
 
-internal typealias Manage = (app: TvApp, query: String?) -> Unit
+internal typealias Manage = (item: LauncherItem, query: String?) -> Unit
 
 @Composable
 fun BaranTV(state: LauncherState, launcher: Launcher) {
@@ -124,6 +124,7 @@ fun BaranTV(state: LauncherState, launcher: Launcher) {
                             Route.SETTINGS -> SettingsScreen(
                                 state, launcher, request, active, { go(Route.RECOVERY) }, { manage(it, null) }
                             )
+                            Route.INPUTS -> InputsScreen(state, request, active, manage)
                             Route.RECOVERY -> RecoveryScreen(
                                 state, launcher, entry, { go(Route.SETTINGS) },
                                 {
@@ -142,7 +143,7 @@ fun BaranTV(state: LauncherState, launcher: Launcher) {
                 }
                 Feedback(state, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp))
                 if (selectedApp != null) {
-                    val app = state.apps.firstOrNull { it.id == selectedApp }
+                    val app = state.findItem(selectedApp)
                     if (app != null) Management(app, state, query, close)
                     else if (!state.loading) LaunchedEffect(selectedApp) { close() }
                 }
@@ -206,6 +207,7 @@ private fun Header(
                 Route.HOME -> Icons.Outlined.Home
                 Route.APPS -> Icons.Outlined.GridView
                 Route.SEARCH -> Icons.Outlined.Search
+                Route.INPUTS -> Icons.Outlined.SettingsInputHdmi
                 else -> Icons.Outlined.Settings
             }
             Control(

@@ -33,7 +33,9 @@ internal fun AppsScreen(state: LauncherState, request: Int, active: Boolean, man
     }
     var preference by rememberSaveable { mutableStateOf(Sort.ALPHABETICAL) }
     val sort = preference.takeIf { it in filters } ?: Sort.ALPHABETICAL
-    val apps = remember(state.apps, state.prefs, sort) { visibleApps(state, sort) }
+    val apps = remember(state.apps, state.inputs, state.prefs, sort) {
+        if (sort == Sort.FAVORITES) state.favoriteItems() else visibleApps(state, sort)
+    }
     val tags = remember(apps) { apps.map { "app.${it.id}" } }
     val chips = filters.map { "filter.$it" }
     val nav = rememberNavigation(tags.firstOrNull() ?: EMPTY)

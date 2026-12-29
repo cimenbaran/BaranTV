@@ -12,10 +12,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import dev.barantv.LauncherState
-import dev.barantv.Sort
+import dev.barantv.LauncherItem
 import dev.barantv.Toggle
 import dev.barantv.TvApp
-import dev.barantv.core.visibleApps
 
 private const val ADD = "home.apps"
 
@@ -28,7 +27,7 @@ internal fun HomeScreen(
     manage: Manage
 ) {
     val header = LocalHeader.current
-    val favorites = remember(state.apps, state.prefs) { visibleApps(state, Sort.FAVORITES) }
+    val favorites = remember(state.apps, state.inputs, state.prefs) { state.favoriteItems() }
     val recent = remember(state.apps, state.prefs) {
         val apps = state.apps.associateBy(TvApp::id)
         if (Toggle.SHOW_RECENT in state.prefs) {
@@ -89,7 +88,7 @@ internal fun HomeScreen(
                         when {
                             state.loading -> "Finding applications…"
                             state.error != null -> "Open Apps to retry loading your applications."
-                            else -> "Hold OK on an app to add it to Favorites."
+                            else -> "Hold OK on an app or HDMI input to add it to Favorites."
                         },
                         color = Muted, fontSize = 15.sp
                     )
@@ -115,7 +114,7 @@ internal fun HomeScreen(
 
 @Composable
 private fun Lane(
-    apps: List<TvApp>,
+    apps: List<LauncherItem>,
     tags: List<String>,
     nav: Navigation,
     modifier: Modifier,

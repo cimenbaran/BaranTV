@@ -78,7 +78,7 @@ private class Setting(
 @Composable
 fun SettingsScreen(
     state: LauncherState, launcher: Launcher, returnRequest: Int, active: Boolean,
-    onRecovery: () -> Unit, manage: (TvApp) -> Unit
+    onRecovery: () -> Unit, manage: (LauncherItem) -> Unit
 ) {
     val entry = remember { FocusRequester() }
     var category by rememberSaveable { mutableStateOf(Section.APPEARANCE) }
@@ -136,7 +136,7 @@ fun SettingsScreen(
             switch(Toggle.SHOW_DATE, "Show date", "Display the date below the Home clock", Icons.Outlined.DateRange),
             switch(Toggle.SHOW_RECENT, "Recently opened", "Show apps opened through BaranTV", Icons.Outlined.History),
             Setting("Clear recent launches", "Remove all entries from Recently opened", Icons.Outlined.DeleteOutline) { clearSearch = false },
-            Setting("Manage favorites", "Pin, unpin or reorder applications", Icons.Outlined.StarOutline) { browse(Directory.FAVORITES) }
+            Setting("Manage favorites", "Pin or reorder apps and HDMI inputs", Icons.Outlined.StarOutline) { browse(Directory.FAVORITES) }
         )
         Section.APPS -> listOf(
             Setting("Manage applications", "Open, hide or add apps to favorites", Icons.Outlined.Apps) { browse(Directory.ALL) },
@@ -342,16 +342,16 @@ private fun ChoiceDialog(option: Editor, prefs: Prefs, cancel: () -> Unit, selec
 @Composable
 private fun AppDirectory(
     state: LauncherState, folder: Directory, returnRequest: Int, active: Boolean,
-    manage: (TvApp) -> Unit, leave: () -> Unit
+    manage: (LauncherItem) -> Unit, leave: () -> Unit
 ) {
     val list = rememberLazyListState()
     val header = LocalHeader.current
-    val apps = remember(state.apps, state.prefs.hidden, state.prefs.favorites, folder) {
+    val apps = remember(state.apps, state.inputs, state.prefs.hidden, state.prefs.favorites, folder) {
         val hidden = folder == Directory.HIDDEN
         val visible = state.apps.filter { (it.id in state.prefs.hidden) == hidden }
         if (folder != Directory.FAVORITES) visible else {
-            val order = state.prefs.favorites.withIndex().associate { it.value to it.index }
-            visible.sortedBy { order[it.id] ?: Int.MAX_VALUE }
+            val pins = state.prefs.favorites.toSet()
+            state.favoriteItems() + (state.inputs + visible).filterNot { it.id in pins }
         }
     }
     if (apps.isEmpty()) {

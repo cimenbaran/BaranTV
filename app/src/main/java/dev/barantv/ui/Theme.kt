@@ -186,7 +186,7 @@ internal fun Control(
             }
             .semantics(mergeDescendants = true) {
                 if (selected) this.selected = true
-                if (onHold != null) onLongClick("Manage application") {
+                if (onHold != null) onLongClick("Manage item") {
                     onHold()
                     true
                 }

@@ -47,7 +47,8 @@ if ('android.permission.ACCESS_NETWORK_STATE' -cnotin $permissions -or
 }
 $query = Get-TvField $manifest '(?ms)^\s*E: queries[^\r\n]*(.+?)(?=^      E: )'
 $visible = @([regex]::Matches($query, ':name\([^)]+\)="([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
-$expected = @('com.google.android.apps.tv.launcherx', 'android.intent.action.MAIN',
+$expected = @('com.google.android.apps.tv.launcherx', 'com.tcl.tv', 'android.media.tv.TvInputService',
+    'android.intent.action.MAIN',
     'android.intent.category.LEANBACK_LAUNCHER', 'android.settings.SETTINGS',
     'android.settings.MANAGE_APPLICATIONS_SETTINGS', 'android.settings.APPLICATION_DETAILS_SETTINGS')
 if ($visible.Count -ne $expected.Count -or (Compare-Object $visible $expected -CaseSensitive)) {

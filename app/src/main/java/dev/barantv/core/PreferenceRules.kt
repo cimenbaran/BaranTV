@@ -1,11 +1,19 @@
 package dev.barantv.core
 
 import dev.barantv.Event
+import dev.barantv.InputStatus
+import dev.barantv.LauncherState
 import dev.barantv.Prefs
 import dev.barantv.Toggle
 import dev.barantv.TvApp
+import dev.barantv.isHdmiKey
 
 private const val HISTORY_LIMIT = 10
+
+internal fun LauncherState.canToggleFavorite(id: String): Boolean =
+    if (id.isHdmiKey()) {
+        id in prefs.favorites || inputs.any { it.id == id && it.status != InputStatus.UNAVAILABLE }
+    } else apps.any { it.id == id && id !in prefs.hidden }
 
 /** A failed or temporarily empty package query is not evidence of uninstallation. */
 internal fun Prefs.afterScan(apps: List<TvApp>?): Prefs {
@@ -14,10 +22,11 @@ internal fun Prefs.afterScan(apps: List<TvApp>?): Prefs {
 }
 
 internal fun Prefs.reconciled(available: Set<String>? = null): Prefs {
-    fun present(id: String) = id.isNotBlank() && (available == null || id in available)
+    fun present(id: String) = id.isNotBlank() && !id.isHdmiKey() && (available == null || id in available)
     fun visible(id: String) = present(id) && id !in hidden
     return copy(
-        favorites = favorites.filter(::visible).distinct(),
+        // A package scan has no knowledge of TV hardware. Retain missing ports for manual unpin.
+        favorites = favorites.filter { it.isHdmiKey() || visible(it) }.distinct(),
         hidden = hidden.filter(::present).toSet(),
         recent = recent.filter(::visible).distinct().take(HISTORY_LIMIT),
         searches = searches.map { it.cleanQuery() }.filter { it.isNotEmpty() }
@@ -40,7 +49,7 @@ internal fun Prefs.applyEvent(event: Event): Prefs = when (event) {
         in favorites -> copy(favorites = favorites - event.id)
         else -> copy(favorites = favorites + event.id)
     }
-    is Event.Hide -> if (event.hidden) {
+    is Event.Hide -> if (event.id.isHdmiKey()) this else if (event.hidden) {
         copy(
             hidden = hidden + event.id,
             favorites = favorites - event.id,
@@ -62,7 +71,7 @@ internal fun Prefs.applyEvent(event: Event): Prefs = when (event) {
 
 // Separate from applyEvent: an Open request alone cannot add an app to history.
 internal fun Prefs.opened(request: Event.Open): Prefs {
-    if (request.id in hidden) return this
+    if (request.id.isHdmiKey() || request.id in hidden) return this
     return copy(recent = (listOf(request.id) + recent).distinct().take(HISTORY_LIMIT))
         .recordSearch(request.query)
 }

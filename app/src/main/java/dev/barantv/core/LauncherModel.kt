@@ -7,6 +7,7 @@ import dev.barantv.Event
 import dev.barantv.Launcher
 import dev.barantv.LauncherState
 import dev.barantv.TvApp
+import dev.barantv.isHdmiKey
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +22,9 @@ import kotlinx.coroutines.withContext
 
 class LauncherModel(application: Application) : AndroidViewModel(application), Launcher {
     private val ownPackage = application.packageName
-    private val actions = Actions(AndroidActions(application), ownPackage)
+    private val inputs = TvInputs(application)
+    private val refreshInputs = Channel<Unit>(Channel.CONFLATED)
+    private val actions = Actions(AndroidActions(application, inputs), ownPackage)
     private val catalog = AppCatalog(application)
     private val icons = IconCache(application.packageManager)
     private val store = PreferenceStore(application)
@@ -37,6 +40,20 @@ class LauncherModel(application: Application) : AndroidViewModel(application), L
         viewModelScope.launch {
             catalog.changes.collect { refresh.trySend(Unit) }
         }
+        viewModelScope.launch {
+            inputs.changes.collect { refreshInputs.trySend(Unit) }
+        }
+        viewModelScope.launch {
+            for (request in refreshInputs) {
+                val ports = platform { inputs.scan() }
+                current.update {
+                    it.copy(
+                        inputs = ports.orEmpty(),
+                        inputError = if (ports == null) INPUT_UNAVAILABLE else null
+                    )
+                }
+            }
+        }
         // MainActivity requests the initial scan on resume. Coalesce concurrent refreshes.
         viewModelScope.launch {
             for (request in refresh) refreshCatalog()
@@ -47,7 +64,11 @@ class LauncherModel(application: Application) : AndroidViewModel(application), L
 
     override fun send(event: Event) {
         when (event) {
-            Event.Refresh -> refresh.trySend(Unit)
+            Event.Refresh -> {
+                refresh.trySend(Unit)
+                refreshInputs.trySend(Unit)
+            }
+            Event.RefreshInputs -> refreshInputs.trySend(Unit)
             Event.Dismiss -> current.update { it.copy(message = null) }
             // Recovery and system settings never queue behind a preference read/write.
             is Event.Go, is Event.Info -> viewModelScope.launch { launchTarget(event) }
@@ -100,15 +121,12 @@ class LauncherModel(application: Application) : AndroidViewModel(application), L
     }
 
     private suspend fun changePreferences(event: Event) {
-        val apps = current.value.apps
-        val id = when (event) {
-            is Event.Favorite -> event.id
-            is Event.Hide -> event.id
-            else -> null
+        val state = current.value
+        if (event is Event.Favorite && !state.canToggleFavorite(event.id)) {
+            return unavailable(event.id.isHdmiKey())
         }
-        if (id != null && apps.none { it.id == id }) {
-            unavailable()
-            return
+        if (event is Event.Hide && state.apps.none { it.id == event.id }) {
+            return unavailable(event.id.isHdmiKey())
         }
         val prefs = store.update { it.applyEvent(event) }
         current.update { old ->
@@ -128,20 +146,27 @@ class LauncherModel(application: Application) : AndroidViewModel(application), L
     }
 
     private suspend fun launchTarget(event: Event) {
-        val target = route(event, current.value, ownPackage) ?: return unavailable()
+        val target = route(event, current.value, ownPackage)
+            ?: return unavailable(event is Event.Open && event.id.isHdmiKey())
         val outcome = platform { actions.dispatch(target) } ?: Outcome.UNAVAILABLE
         if (outcome != Outcome.DISPATCHED) {
             feedback(target.failure(outcome))
             if (target is Target.App || target == Target.Stock) refresh.trySend(Unit)
-        } else if (event is Event.Open) {
+            if (target is Target.Hdmi) refreshInputs.trySend(Unit)
+        } else if (event is Event.Open && target is Target.App) {
             val prefs = store.update { it.opened(event) }
             current.update { it.copy(prefs = prefs) }
         }
     }
 
-    private fun unavailable() {
-        feedback("Application no longer available. Refreshing list.")
-        refresh.trySend(Unit)
+    private fun unavailable(hdmi: Boolean) {
+        if (hdmi) {
+            feedback(INPUT_UNAVAILABLE)
+            refreshInputs.trySend(Unit)
+        } else {
+            feedback("Application no longer available. Refreshing list.")
+            refresh.trySend(Unit)
+        }
     }
 
     private fun feedback(text: String) = current.update { it.copy(message = text) }
