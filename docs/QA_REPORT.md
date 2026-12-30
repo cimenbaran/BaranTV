@@ -1,5 +1,13 @@
 # BaranTV verification
 
+## Combined 2.0.1 Home
+
+**2026-12-30 · G4-03 · packaged, untested.** The owner requested the combined Home APK and deferred all testing and TV deployment. The source combines dev/gaming at a6c2975 with dev/launcher-1.2 at 9e2a8f1. Both predecessors used code 3. The new release uses package `dev.barantv`, version 2.0.1, code 4 and the existing local signing identity.
+
+The offline Gradle 8.13 wrapper ran `:app:packageRelease` with `-PenableHome=true`, the existing private signing inputs and `-x :app:lintVitalRelease` for this packaging-only request. Normal build settings remain unchanged. R8 packaging succeeded. Gradle reported deprecated features and left symbols in two native dependency libraries. Output `app/build/outputs/apk/release/app-release.apk` was delivered as `BaranTV-2.0.1-Home.apk` (5,826,241 bytes). SHA-256 `0E90DEF6DCFDDA2F9015F9AAD22D0C64ED18E3B0C96CF0A873846D1F6CDF32B6`.
+
+No tests, lint, independent signature or package audit, installation, device access or streaming occurred for this build. When authorized, verify the Home variant and signing continuity, preference preservation, focus and return from Moonlight, independent recovery and actual Home behavior after restart. The known TCL boot restriction from 1.2.0 remains open. The earlier menu measurements and test counts below do not establish 2.0.1 acceptance.
+
 ## Gaming · Wi-Fi menu trial · 2026-12-30
 
 The owner authorized a portable Sunshine v2026.914.233613 test, stock Moonlight 12.2 on the TCL G10 and the Steam Big Picture and Mini Metro menus. Release assets matched their upstream digests. The owner paired locally. No controller driver, new display or Windows service was installed. The TV ran the standalone 1.2.0 launcher, so this trial does not establish a working integrated launcher handoff.
@@ -86,6 +94,43 @@ The standard signed candidate is `app/build/outputs/apk/release/app-release.apk`
 ### Benchmark status
 
 No baseline or higher step ran. Highest stable profile, actual rendering resolution, delivered stream, latency, frame drops, decoder, audio, controller and network limits are **unknown**. No 4K60 claim. Use [the staged evidence sheet](ACCEPTANCE_PLAN.md#streaming-trials--f). Official version and license review and capability decisions are in [Gaming](GAMING.md).
+
+## 1.2.0 · TCL G10 AU02 · 2026-12-30
+
+Signed Home release from 6bb4427, version code 3. Local artifact `work/BaranTV-1.2.0-Home.apk` under the release worktree, SHA-256 `04CB24049FF1836EB64B17FBB541AF076D19BE201E317EC7BA6E90FCFF84E468`. The installed APK matched byte for byte. Same certificate as the saved 1.1.0 APK. Existing preferences and five pinned apps were retained. No stock packages were modified.
+
+* Offline Gradle unit tests, debug assembly, Android test assembly and debug lint passed. 40 JVM cases, no lint issues. Android 14 read-only emulator at 1920 × 1080 and 320 dpi ran 24 instrumentation cases successfully (18 launcher and 6 HDMI).
+* `Build-Release.ps1 -EnableHome` signed the Home build. `Test-LauncherPackage.ps1` accepted the signed 1.1.0 baseline, normal debug and signed 1.2.0 Home APK. Verified three opaque 1080p assets, no Internet permission and the limited Accessibility configuration. Used the approved install script with a hash-pinned in-place update.
+* Android held the BaranTV Home role but resolved HOME to Google TV. The owner authorized the optional service through the Android Settings UI. Settings displayed the generic text-collection notice. The package and implementation restrict processing to LauncherX window identity and timing, without text, keys or content. An in-place update left the service listed but unbound. Turning **BaranTV Home** off and back on in the normal UI restored binding. No privileged setting writes.
+* An early build left Google TV in front after a second Home command 450 ms later. The release checks for its own intervening focus with a burst cap. Same sequence returned to BaranTV. On the final build ADB Home from Android Accessibility, the management panel and Search returned to Home. Settings opened the Android settings screen and Back restored the Apps grid focus. Open Stock Launcher paused routing and a further Home stayed on stock. The tile reopened BaranTV. Resume restored routing. Six redirect requests before reboot, zero dispatch exceptions.
+* Visual check on the physical TV included Home, 14 apps, search results, management, Home routing, recovery and three standby HDMI ports. Verified the saved screen capture guard with the Home alias. No port changes or playback. Captures and device data remain private.
+
+### Measured focus animation
+
+60 Hz, 1920 × 1080 logical surface, default wallpaper and motion, same Apps grid. Warm up once, then run three laps of four Right, two Down, four Left and two Up key events. Use counter differences with a stable graphics start timestamp for each series. Do not use cumulative launch counters or infer panel FPS.
+
+| Configuration | Late / rendered | Rate |
+|---|---:|---:|
+| 1.1.0 mountains | 100 / 298 | 33.56% |
+| 1.1.0 solid control | 1 / 298 | 0.34% |
+| 1.1.0 mountains repeated | 100 / 297 | 33.67% |
+| 1.2.0 precomposed first pass, three series | 18 / 891 | 2.02% |
+| 1.2.0 final A | 4 / 297 | 1.35% |
+| 1.2.0 final B | 3 / 297 | 1.01% |
+| 1.2.0 final C | 3 / 298 | 1.01% |
+| 1.2.0 final pooled | 10 / 892 | 1.12% |
+
+End PSS readings 108712, 109452 and 108086 KiB. The target was met on this route. This does not measure cold start latency or every screen. The firmware may briefly show Google TV during routing.
+
+### Startup and acceptance
+
+One system reboot. The paired transport reconnected on the second check at about 61 seconds, using 30-second intervals and identity verification. **Automatic routing failed after reboot.** Android retained the selection and permission, but the stock Home activity resumed and the service was unbound. The system recorded TclAppBoot refusing to bind the service. An unrelated AirPlay power prompt was dismissed with Back. The Home key still went to Google TV. BaranTV launch alone did not immediately recover routing. After opening BaranTV and returning to the Accessibility panel the service rebound, and a Home check succeeded. Automatic rebinding was not established. The normal, visible TV menus examined did not expose a specific startup allowance for this app. No bypass or new permission was used.
+
+Because the owner conditioned retention on a successful trial, the operator disabled BaranTV Home through the normal Android UI. Verified the cleared enabled and bound lists, the app's Off indicator, working Google TV Home and the unchanged Android Home selection. Five favorites were still present. The release remained installed, with the BaranTV screen in front before sleep. Two power checks returned Asleep.
+
+Physical remote behavior on this version, waking from extended standby, live HDMI switches and owner visual acceptance remain open. Phase 1 gate remains **NOT PASSED**. No gaming or streaming work.
+
+## Earlier verification
 
 ## L0-01 · Read-only baseline, 2026-12-29
 

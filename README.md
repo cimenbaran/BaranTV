@@ -1,5 +1,7 @@
 # BaranTV
 
+**2.0.1 Home (4) · untested candidate.** The combined release includes the 1.2.0 wallpaper, focus and optional Home routing changes alongside Gaming. Both earlier branches used version code 3. The signed Home package keeps `dev.barantv` and its existing data locations. The [packaging record](docs/QA_REPORT.md#combined-201-home) describes what is still pending. No 2.0.1 deployment has been performed.
+
 An offline-first Android TV launcher designed for a remote. The first run opens an empty Favorites lane. Choose **Open Apps**, highlight a TV app and hold OK to pin it. Select an app with OK to open it. Use **Settings → Applications** for the same management actions without a long press. Hiding is local to BaranTV. The Android package remains available through **Hidden apps**.
 
 The [milestone tracker](docs/MILESTONES.md) records verified progress and the release gate. The [design contract](docs/UI_DESIGN.md) and [architecture](docs/ARCHITECTURE.md) describe the six Launcher screens, HDMI extension and five Gaming screens. Physical acceptance is pending. There is no cloud service, universal content search, voice recording or uninstall control.
@@ -11,6 +13,14 @@ The [approved exception](docs/MILESTONES.md) permits development while both devi
 Use **Add game** for a local title. Select a game to assign or edit its PC, mark it as a favorite, remove it or open Moonlight. Choose the correct computer and item in Moonlight, including Desktop and Steam Big Picture. **Moonlight requests** records up to ten local game handoffs. A handoff gives no play-time or streaming data.
 
 **Streaming settings** previews four presets. OK saves a request only. Start at Performance and apply settings manually in Moonlight. **Validation** records owner observations during a supervised test. Read the [capability matrix and setup](docs/GAMING.md) and [combined acceptance plan](docs/ACCEPTANCE_PLAN.md) before testing. No stream quality or direct game launch is certified.
+
+## Optional Home routing
+
+**TCL G10 AU02 on 1.2.0** — The service worked during the active session. The firmware blocked binding after reboot even though the permission remained listed. The trial ended with the service disabled. Use the BaranTV tile to launch it. See [device results](docs/QA_REPORT.md).
+
+On the tested TCL, Android can record BaranTV as Home while the firmware still opens Google TV. The signed Home variant adds **Settings → System & recovery → Home routing**. Select BaranTV in Android's Home chooser and enable **BaranTV Home** in Android Accessibility only if you want this behavior. The service checks for the Google TV Home window. It has no window-content or key-filtering capability. A brief Google TV transition may be visible.
+
+**Recovery & System → Open Stock Launcher** pauses routing and opens Google TV. Reopen the BaranTV app and choose **Home routing → Resume** to restore routing. See [recovery](docs/RECOVERY.md) for the independent off switch. The normal build disables the Home alias and service.
 
 ## HDMI inputs
 
@@ -42,6 +52,8 @@ Subsequent release builds and offline inspection use these commands.
 ```
 
 Keep the ignored private directory secure. The PKCS12 signing file and Windows user-bound DPAPI secret must remain accessible to sign updates. Back up the signing identity securely before changing machines. A plain Gradle release build without a signing environment produces an unsigned artifact. Never publish private files.
+
+An existing signing directory can be reused across local worktrees with `-SigningDirectory` and an absolute path. The optional Home build uses `Build-Release.ps1 -EnableHome` and requires `-ExpectHome` in package verification.
 
 ## Installation and use
 

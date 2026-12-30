@@ -79,7 +79,7 @@ internal fun InputsScreen(state: LauncherState, request: Int, active: Boolean, m
                 val columns = if (maxWidth / LocalDensity.current.fontScale >= 550.dp) 3 else 2
                 val cellHeight = maxOf(146.dp, 86.dp + with(LocalDensity.current) { 42.sp.toDp() })
                 val scroll = rememberLazyGridState()
-                RevealGrid(scroll, tags.indexOf(nav.pending), columns)
+                RevealGrid(scroll, tags, nav, columns)
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns), state = scroll, contentPadding = PaddingValues(9.dp),
                     horizontalArrangement = Arrangement.spacedBy(17.dp),

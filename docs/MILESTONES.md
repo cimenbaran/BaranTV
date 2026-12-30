@@ -1,6 +1,12 @@
 # BaranTV progress
 
-2026-12-30 · **Both acceptance gates NOT PASSED**. Standalone Launcher physical checks completed in part. Six tasks done, four pending verification and one blocked on actual HOME routing.
+2026-12-30 · **2.0.1 Home · untested · both acceptance gates NOT PASSED**
+
+The owner requested a combined build only and explicitly deferred testing and TV deployment. The new candidate brings Gaming from a6c2975 and Launcher 1.2.0 from 9e2a8f1 together on `dev/release-2.0.1`. See the [packaging record](QA_REPORT.md#combined-201-home). The measurements below describe earlier builds.
+
+| Task | Status | Scope | Next step |
+|---|---|---|---|
+| G4-03 | PENDING_VERIFICATION | Combined Home package, version code 4, optional Home routing and separate Gaming library | Await approval before any tests or deployment |
 
 ## Gaming menu trial · 2026-12-30
 
@@ -16,7 +22,7 @@ The owner explicitly authorized Phase 2 implementation before Phase 1 physical a
 
 ## Gaming work
 
-Five tasks done and five pending verification. The [combined plan](ACCEPTANCE_PLAN.md) still needs real controller input, sustained gameplay and integrated TV acceptance. The [signed candidate record](QA_REPORT.md#release-audit) covers `app/build/outputs/apk/release/app-release.apk` from d61016f. The one-row Home, mixed HDMI pins, standalone Recovery, device safety policy and earlier evidence remain in place.
+Five tasks done and six pending verification including G4-03. The [combined plan](ACCEPTANCE_PLAN.md) still needs real controller input, sustained gameplay and integrated TV acceptance. The [earlier 2.0.0 record](QA_REPORT.md#release-audit) covers `app/build/outputs/apk/release/app-release.apk` from d61016f. The one-row Home, mixed HDMI pins, standalone Recovery, device safety policy and earlier evidence remain in place.
 
 | Task | Scope and exit evidence | Owner | Depends on | Status | Evidence / commit | Next step |
 |---|---|---|---|---|---|---|
@@ -31,7 +37,19 @@ Five tasks done and five pending verification. The [combined plan](ACCEPTANCE_PL
 | G4-01 | Combined acceptance plan and candidate package checks | Lead + QA | G2 | DONE | d61016f · Standard signed 2.0.0 (3) verified, combined matrix and rollback reviewed | Ask for availability, no automatic deployment |
 | G4-02 | Physical visual, functional, performance and rollback acceptance | Lead | G1–G4-01 | PENDING_VERIFICATION | Emulator 33/34 then 34/34, physical stream via Moonlight only | Review intermittent dialog failure and run approved combined trials |
 
-## Launcher work
+## Launcher 1.2.0 window · 2026-12-30
+
+Phase 1 Launcher 1.2.0 · **NOT PASSED**. Release 6bb4427 installed on the TCL. This build passed 40 JVM and 24 emulator tests. All three measured navigation runs were below 2% late frames. Automatic Home routing after reboot is blocked. See [QA results](QA_REPORT.md) for the exact test scope. No Phase 2 work in that window.
+
+| Task | Scope | Owner | Depends on | Status | Required evidence |
+|---|---|---|---|---|---|
+| L2-04 | Single-pass wallpaper and focus | UI | L2-02 | DONE | Three TV runs, 10/892 late frames with the wallpaper on. Previously 100/298 |
+| L3-02 | Optional Google TV home routing | Lead / Core | L3-01 | BLOCKED | Standard permission UI, single and double Home, pause, stock escape and resume passed. TCL blocked service binding after reboot. Service turned off |
+| L4-04 | Release audit and validation | Lead / QA | L2-04, L3-02 | BLOCKED | Signed APK audit, physical update, sleep and local report done. Automatic restart, owner remote and visual verification remain open |
+
+The Android Home role remains assigned to BaranTV. On this firmware the Home key ends at Google TV while the optional service is off. The next investigation is a supported, user-visible startup setting for the specific app. No forced default or background grants. Prior UI, HDMI and approval requirements still apply.
+
+## Previous 1.1.0 session baseline
 
 | Task | Scope and exit evidence | Owner | Depends on | Status | Evidence / commit | Next step |
 |---|---|---|---|---|---|---|
@@ -66,6 +84,8 @@ Section 8 of UI_DESIGN remains open for physical evidence. The pre-gate coding o
 - Use [device procedure](DEVICE_TESTS.md) and [rollback](RECOVERY.md) in later windows. Remaining blockers and untested cases are in the physical QA report.
 
 ## Changelog
+
+- 2026-12-30 · G4-03 combined the two version-code-3 branches as 2.0.1 (4). The owner deferred testing and TV deployment.
 
 - 2026-12-30 · G0-02 verified, G1-01 and G3-01 measured in part, G4-02 emulator rerun passed. Steam session ended, temporary host and network access stopped, TV standby verified.
 

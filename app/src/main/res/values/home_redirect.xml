@@ -1,0 +1,4 @@
+<resources>
+    <string name="home_redirect_label">BaranTV Home</string>
+    <string name="home_redirect_description">When the Google TV home screen opens, return to BaranTV if it is your selected Home app. This service checks only the Google TV window type. It does not read screen content, record keys or send data. To pause, open BaranTV Settings → System &amp; recovery → Home routing.</string>
+</resources>

@@ -124,7 +124,7 @@ private fun Lane(
     down: (Int) -> Unit
 ) {
     val scroll = rememberLazyListState()
-    RevealRow(scroll, tags.indexOf(nav.pending))
+    RevealLane(scroll, tags, nav)
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val gap = 10.dp
         val density = LocalDensity.current

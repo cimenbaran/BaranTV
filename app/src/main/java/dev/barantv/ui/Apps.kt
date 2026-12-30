@@ -41,11 +41,13 @@ internal fun AppsScreen(state: LauncherState, request: Int, active: Boolean, man
     val nav = rememberNavigation(tags.firstOrNull() ?: EMPTY)
     var lastApp by rememberSaveable { mutableStateOf("") }
     var lastIndex by rememberSaveable { mutableIntStateOf(0) }
-    val place = nav.current
-    LaunchedEffect(place) {
-        if (place.tag.startsWith("app.")) {
-            lastApp = place.tag
-            lastIndex = place.index
+    // Remember the last app without recomposing the screen on every focus move.
+    LaunchedEffect(nav) {
+        snapshotFlow { nav.current }.collect { place ->
+            if (place.tag.startsWith("app.")) {
+                lastApp = place.tag
+                lastIndex = place.index
+            }
         }
     }
     fun gridEntry() = fallback(Place(lastApp, lastIndex), tags, EMPTY)
@@ -133,7 +135,7 @@ internal fun AppsScreen(state: LauncherState, request: Int, active: Boolean, man
                 val gap = 10.dp
                 val rows = if (maxHeight < 335.dp || LocalDensity.current.fontScale > 1.2f) 3 else 4
                 val cellHeight = ((maxHeight - 12.dp - gap * (rows - 1)) / rows).coerceAtLeast(72.dp)
-                RevealGrid(scroll, tags.indexOf(nav.pending), columns)
+                RevealGrid(scroll, tags, nav, columns)
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns), modifier = Modifier.fillMaxSize(), state = scroll,
                     contentPadding = PaddingValues(6.dp),

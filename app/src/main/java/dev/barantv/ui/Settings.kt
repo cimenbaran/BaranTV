@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -39,6 +40,14 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import dev.barantv.*
 import dev.barantv.R
+import dev.barantv.core.HomeRouting
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.Settings
+import dev.barantv.core.HomeRedirectService
 
 private enum class Section(val label: String, val symbol: ImageVector) {
     APPEARANCE("Appearance", Icons.Outlined.Brush),
@@ -88,6 +97,7 @@ fun SettingsScreen(
     var rowIndex by rememberSaveable { mutableIntStateOf(0) }
     var editor by rememberSaveable { mutableStateOf<Editor?>(null) }
     var clearSearch by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val homeRouting = rememberHomeRoutingRow()
     var request by remember { mutableIntStateOf(0) }
     val header = LocalHeader.current
     val prefs = state.prefs
@@ -154,8 +164,9 @@ fun SettingsScreen(
             motion,
             switch(Toggle.HIGH_VISIBILITY, "High visibility focus", "Use a thicker static outline", Icons.Outlined.Contrast)
         )
-        Section.SYSTEM -> listOf(
-            Setting("Recovery & System", "Google TV, Android settings, app info and reset", Icons.Outlined.Sync, activate = onRecovery)
+        Section.SYSTEM -> listOfNotNull(
+            Setting("Recovery & System", "Google TV, Android settings, app info and reset", Icons.Outlined.Sync, activate = onRecovery),
+            homeRouting
         )
     }
 
@@ -255,6 +266,71 @@ fun SettingsScreen(
             clearSearch = null
         }
     }
+}
+
+@Composable
+private fun rememberHomeRoutingRow(): Setting? {
+    val context = LocalContext.current
+    val available = remember(context) {
+        try {
+            context.packageManager.getServiceInfo(
+                ComponentName(context, HomeRedirectService::class.java), 0
+            ).enabled
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        }
+    }
+    if (!available) return null
+    val connected by HomeRouting.connected.collectAsState()
+    var paused by remember { mutableStateOf(HomeRouting.paused(context)) }
+    var selected by remember { mutableStateOf(HomeRouting.selected(context)) }
+    var confirm by remember { mutableStateOf(false) }
+    var unavailable by remember { mutableStateOf(false) }
+    LifecycleResumeEffect(context) {
+        selected = HomeRouting.selected(context)
+        paused = HomeRouting.paused(context)
+        onPauseOrDispose { }
+    }
+    val openSettings = !selected || !connected
+    val description = when {
+        unavailable -> "Open Android Settings manually → Accessibility → BaranTV Home"
+        !selected -> "Select BaranTV in Android Home settings first"
+        !connected -> "Off · Requires the BaranTV Home accessibility service"
+        paused -> "Paused · Press OK to resume"
+        else -> "On · Press OK to pause"
+    }
+    if (confirm) {
+        ConfirmAction(
+            "Home routing",
+            when {
+                !selected -> "Select BaranTV in Android Home settings. Google TV stays installed."
+                !connected -> "Enable BaranTV Home in Android Accessibility to return when Google TV Home opens. Only the Google TV window type is checked. No screen content or keys are read. You can turn it off in Android Accessibility."
+                paused -> "Return to BaranTV when Google TV Home opens, including after startup. You can pause here or open Stock Launcher in Recovery."
+                else -> "Let Google TV Home open normally. You can resume here or turn off BaranTV Home in Android Accessibility."
+            },
+            when {
+                openSettings -> "Open settings"
+                paused -> "Resume"
+                else -> "Pause"
+            }, { confirm = false }
+        ) {
+            confirm = false
+            if (openSettings) {
+                val intent = Intent(if (!selected) Settings.ACTION_HOME_SETTINGS else Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                try {
+                    context.startActivity(intent)
+                } catch (_: ActivityNotFoundException) {
+                    unavailable = true
+                } catch (_: SecurityException) {
+                    unavailable = true
+                }
+            } else {
+                paused = !paused
+                HomeRouting.pause(context, paused)
+            }
+        }
+    }
+    return Setting("Home routing", description, Icons.Outlined.Home) { confirm = true }
 }
 
 @Composable
