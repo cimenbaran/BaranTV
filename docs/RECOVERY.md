@@ -1,5 +1,13 @@
 # Returning to Google TV
 
+## Stop Home routing in 1.2.0
+
+**Current TCL result** — The Home service is off. The Google TV Home key and the BaranTV app tile work independently. The TCL startup policy blocked automatic service binding at reboot. If it shows enabled after a package update but Home goes to Google TV, check BaranTV's Home routing status as well. A normal off/on cycle in Accessibility restored binding after an update. This is a manual recovery option, not a verified startup fix.
+
+* **Independent switch** — Use the remote's Android Settings button. Under Accessibility → Services → BaranTV Home, disable the service and confirm. On the tested Turkish UI this is **Erişilebilirlik → Hizmetler → BaranTV Home → Etkinleştir**. Then check Home. Where the OS honors the chosen Home app, also select Google TV in the system Home chooser.
+* **Inside BaranTV** — Choose Settings → System & recovery → Recovery & System → Open Stock Launcher. This pauses routing before opening Google TV. Repeated Home presses should stay in Google TV on the tested firmware. Reopen BaranTV from Apps, then use Settings → System & recovery → Home routing → Resume. The pause survives preference resets.
+* **Before replacing a build** — Confirm the stock screen and Settings still work. Turn off the service and restore the stock selection first. An older APK is useful for reference, but Android may reject a version downgrade. A signed standard build with an equal or higher version code allows an in-place update without clearing the user's personalization.
+
 ## What has been checked
 
 The TCL G10 baseline is in [QA_REPORT.md](QA_REPORT.md). On Android 14 AU02, the enabled system package `com.google.android.apps.tv.launcherx` resolved to `.home.HomeActivity` both as default HOME and as a package-scoped HOME intent. Android Settings, app details, application management and the platform Home settings activity resolved as well. Resolution alone does not establish successful launch, the availability of a Home chooser, or a working escape route. Check the latest physical results before relying on any route.

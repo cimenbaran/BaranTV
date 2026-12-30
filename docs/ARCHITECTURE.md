@@ -13,7 +13,8 @@ One Android application module, namespace `dev.barantv`. Java 17, Gradle 8.13, A
 | core/AndroidActions.kt, Actions.kt | Resolve a supported action, verify its exact target, then dispatch or report a failure |
 | core/PreferenceStore.kt, PreferenceRules.kt | Atomic DataStore edits and local reconciliation |
 | core/IconCache.kt, NetworkMonitor.kt | 4 MiB LRU with at most two simultaneous loads, connectivity callbacks |
-| ui/BaranTV.kt, Theme.kt, Navigation.kt | Shared TV shell, tokens, focus management, device clock and wallpaper |
+| ui/BaranTV.kt, Theme.kt, Navigation.kt, Wallpaper.kt | Shared TV shell, tokens, focus management, device clock and wallpaper |
+| core/HomeRedirectService.kt, HomeRedirectPolicy.kt | Optional Google TV Home detection and bounded return to the selected Home activity |
 | ui/Home.kt, Apps.kt, AppCards.kt | One horizontal favorites lane, compact recents, adaptive lazy grid, banner or icon and initials fallback |
 | ui/Search.kt, SearchInput.kt, Management.kt | Local keyboard and results, app actions and cancellable reorder draft |
 | ui/Settings.kt, Recovery.kt | Settings categories, application directory and independent four-card recovery route |
@@ -36,6 +37,14 @@ An explicit user action requests the [passthrough channel URI](https://developer
 
 ## Artwork and safety
 
-The Gradle generateArtwork task scales the four masters into generated Android resources automatically. It checks proportions and uses staged bicubic resampling. The 1920 × 1080 wallpaper matches the measured Android surface and requires about 7.91 MiB at four bytes per pixel. A 320 × 180 preview avoids a second large decode. The 432 × 144 logo retains transparency. The TV banner is copied verbatim. Conventional square icons use 48/72/96/144/192 px from mdpi to xxxhdpi. No adaptive foreground mask or reference artwork is packaged. Validate the actual stock launcher’s icon treatment on-device.
+The Gradle generateArtwork task scales the four masters into generated Android resources automatically. It checks proportions and uses staged bicubic resampling. The 1920 × 1080 wallpaper matches the measured Android surface and requires about 7.91 MiB at four bytes per pixel. Home, dense and pure-dark tones are composited offline as opaque PNGs. A serialized worker decodes them with a two-entry cache, keeping the previous image visible during a miss. Switching the wallpaper off releases both references. A 320 × 180 preview avoids another large decode. The 432 × 144 logo retains transparency. The TV banner is copied verbatim. Conventional square icons use 48/72/96/144/192 px from mdpi to xxxhdpi. No adaptive foreground mask or reference artwork is packaged.
+
+## Home routing and focus
+
+The Home variant exposes a service guarded by Android's BIND_ACCESSIBILITY_SERVICE permission. The system config delivers window-state changes from LauncherX only. The service compares package and class against the single known Google TV Home component. It reads event time, role, interactive and keyguard state, and a local pause flag. There is no hierarchy, key, gesture, screenshot, boot receiver, polling or network access. A missing role, stale event, lock, pause or unexpected class leaves the system alone. Startup consequently depends on Android binding the service before Google TV emits a matching event.
+
+Requests open the existing Home alias. A new Home intent closes transient management UI and restores the Home tab. Ordinary Back preserves the originating route. A 1.2-second cooldown suppresses duplicate events unless BaranTV observed its own window gaining focus between requests. The two-launch limit rearms after five seconds without eligible events or a confirmed return followed by 1.5 seconds of stability. Recovery stores a separate persistent pause before launching stock. Local diagnostic counts reset with the service.
+
+Grid and lane scroll requests observe pending focus inside small composables. A snapshot flow remembers the latest Apps position without rebuilding the entire grid during ordinary arrow navigation.
 
 Standard builds expose Leanback only. A disabled HOME activity alias is compiled in. Explicitly opting in at build time enables the alias without choosing a default. Recovery targets only an accessible system LauncherX HomeActivity on this firmware. It never sends an implicit HOME back to itself. See [Recovery](RECOVERY.md).

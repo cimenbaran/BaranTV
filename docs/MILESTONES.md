@@ -1,5 +1,17 @@
 # BaranTV progress
 
+2026-12-30 · Phase 1 Launcher 1.2.0 · **NOT PASSED**. Release 6bb4427 installed on the TCL. The new signed build passed 40 JVM and 24 emulator tests. All three measured navigation runs were below 2% late frames. Automatic Home routing after reboot is blocked. See [QA results](QA_REPORT.md) for the exact test scope. No Phase 2 work.
+
+| Task | Scope | Owner | Depends on | Status | Required evidence |
+|---|---|---|---|---|---|
+| L2-04 | Single-pass wallpaper and focus | UI | L2-02 | DONE | Three TV runs, 10/892 late frames with the wallpaper on. Previously 100/298 |
+| L3-02 | Optional Google TV home routing | Lead / Core | L3-01 | BLOCKED | Standard permission UI, single and double Home, pause, stock escape and resume passed. TCL blocked service binding after reboot. Service turned off |
+| L4-04 | Release audit and validation | Lead / QA | L2-04, L3-02 | BLOCKED | Signed APK audit, physical update, sleep and local report done. Automatic restart, owner remote and visual verification remain open |
+
+The Android Home role remains assigned to BaranTV. On this firmware the Home key ends at Google TV while the optional service is off. The next investigation is a supported, user-visible startup setting for the specific app. No forced default or background grants. Prior UI, HDMI and approval requirements still apply.
+
+## Previous 1.1.0 session baseline
+
 2026-12-29 · Phase 1 Launcher · **NOT PASSED** · Current work is L3–L4 physical verification. Six tasks done, five pending verification. Phase 2 G0–G4 remain LOCKED. No TV installation, interactive test, screenshot or HOME change has occurred.
 
 | Task | Scope and exit evidence | Owner | Depends on | Status | Evidence / commit | Next step |
