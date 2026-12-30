@@ -10,6 +10,57 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\Tv.Common.ps1"
 
+# Keep only the compiled values, never the optional source text in AAPT's Raw annotation.
+# Each key names a unique element or attribute in the two small redirect trees.
+function Assert-LauncherRedirectTree([string[]] $Lines, [hashtable] $Expected) {
+    $element = ''
+    foreach ($line in $Lines) {
+        if ($line -cmatch '^ *N: android=http://schemas.android.com/apk/res/android ') { continue }
+        if ($line -cmatch '^ *E: ([\w-]+) ') {
+            $element = $Matches[1]
+            $key = $element
+            $value = ''
+        } elseif ($line -cmatch '^ *A: http://schemas.android.com/apk/res/android:(\w+)\(0x\w+\)=("[^"]*"|\S+)(?: \(Raw: .*\))?$') {
+            $key = "$element.$($Matches[1])"
+            $value = $Matches[2]
+            if ($value -cmatch '^0x[0-9a-fA-F]+$') {
+                $value = [Convert]::ToUInt32($value.Substring(2), 16).ToString()
+            }
+        } else { throw 'Unrecognized redirect service declaration.' }
+        if ($key -cnotin $Expected.Keys -or $Expected[$key] -cne $value) {
+            throw "Unexpected redirect service declaration or value for $key."
+        }
+        $Expected.Remove($key)
+    }
+    if ($Expected.Count) { throw "Missing redirect service declarations: $($Expected.Keys -join ', ')." }
+}
+
+function Assert-LauncherOpaquePng([IO.Stream] $Stream, [long] $Length) {
+    # The caller consumed 24 bytes through IHDR height. Check for explicit alpha
+    # and PNG transparency keys before the first data chunk, without decoding pixels.
+    $reader = [IO.BinaryReader]::new($Stream, [Text.Encoding]::ASCII, $true)
+    try {
+        $tail = $reader.ReadBytes(9)
+        if ($tail.Length -ne 9 -or $tail[1] -notin @(0, 2, 3)) { throw 'Wallpaper must use opaque PNG color.' }
+        $remaining = $Length - 33
+        while ($remaining -ge 12) {
+            $count = [Net.IPAddress]::NetworkToHostOrder($reader.ReadInt32())
+            if ($count -lt 0 -or $count -gt $remaining - 12) { throw 'Invalid wallpaper PNG chunk size.' }
+            $kind = [Text.Encoding]::ASCII.GetString($reader.ReadBytes(4))
+            if ($kind -ceq 'IDAT') { return }
+            if ($kind -ceq 'tRNS') { throw 'Wallpaper has a PNG transparency key.' }
+            $remaining -= $count + 12
+            $skip = $count + 4
+            while ($skip -gt 0) {
+                $part = $reader.ReadBytes([Math]::Min(8192, $skip))
+                if (!$part.Length) { throw 'Truncated wallpaper PNG.' }
+                $skip -= $part.Length
+            }
+        }
+        throw 'Missing wallpaper PNG pixel data.'
+    } finally { $reader.Dispose() }
+}
+
 $file = Get-Item -LiteralPath $Apk
 if ($file.Extension -ne '.apk' -or $file.PSIsContainer) { throw 'Select a BaranTV APK.' }
 $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
@@ -21,7 +72,10 @@ if ($LASTEXITCODE -ne 0 -or !($signature -cmatch '^Verifies\s*$')) { throw 'APK 
 $badging = (& $aapt dump badging $file.FullName) -join [Environment]::NewLine
 if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect APK.' }
 $code = Get-TvField $badging ("(?m)^package: name='" + [regex]::Escape($Package) + "' versionCode='(\d+)'")
-if (!$code -or $badging -cnotmatch "(?m)^leanback-launchable-activity: name='dev\.barantv\.MainActivity'") {
+$version = Get-TvField $badging "(?m)^package: [^\r\n]* versionName='([^']+)'"
+$legacy = $code -ceq '2' -and $version -ceq '1.1.0'
+if ((!$legacy -and ($code -cne '3' -or $version -cne '1.2.0')) -or
+    $badging -cnotmatch "(?m)^leanback-launchable-activity: name='dev\.barantv\.MainActivity'") {
     throw 'Package name, version or Leanback entry does not match the requested build.'
 }
 if ($badging -cnotmatch "uses-feature-not-required: name='android\.hardware\.touchscreen'" -or
@@ -34,6 +88,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect manifest.' }
 $candidate = Get-TvApkHomeMode -Lines $xml
 if ($candidate -ne $ExpectHome.IsPresent) { throw 'Unexpected HOME candidate state. Verify the build flag.' }
 $manifest = $xml -join [Environment]::NewLine
+$services = @($xml -cmatch '^ *E: service\b')
+if ($services.Count -ne [int](!$legacy)) { throw 'Unexpected Android service count.' }
 if ($manifest -cnotmatch ':allowBackup\([^)]+\)=false' -or $manifest -cnotmatch ':usesCleartextTraffic\([^)]+\)=false' -or
     ($Package -eq 'dev.barantv' -and $manifest -cmatch ':debuggable\([^)]+\)=true')) {
     throw 'Inconsistent backup, transport or release debug settings.'
@@ -69,15 +125,64 @@ $required = [ordered]@{
     'mipmap/ic_launcher.xxhdpi' = '144x144'
     'mipmap/ic_launcher.xxxhdpi' = '192x192'
 }
+if (!$legacy) {
+    $required['drawable/ambient_dense.nodpi'] = '1920x1080'
+    $required['drawable/ambient_pure_dark.nodpi'] = '1920x1080'
+}
 $ids = @{}
 $paths = @{}
+$config = $null
 $name = ''
 foreach ($line in $resources) {
     if ($line -match '^\s*resource (0x\w+) (\S+)') {
         $name = $Matches[2]
         $ids[$name] = $Matches[1]
+    } elseif ($name -ceq 'xml/home_redirect_service' -and $line -match '^\s*\(') {
+        # A qualified override could grant different capabilities on the TV.
+        if ($config -or $line -cnotmatch '^\s*\(\) \(file\) (\S+) type=XML\b') {
+            throw 'Expected only one default redirect service configuration.'
+        }
+        $config = $Matches[1]
     } elseif ($line -match '^\s*\((\w+)\) \(file\) (\S+) type=PNG') {
         $paths["$name.$($Matches[1])"] = $Matches[2]
+    }
+}
+if ($services.Count) {
+    if (!$config -or !$ids['string/home_redirect_label'] -or !$ids['string/home_redirect_description']) {
+        throw 'Missing redirect service resources.'
+    }
+    $block = [regex]::Match($manifest, '(?m)^(?<indent> *)E: service [^\r\n]*(?:\r?\n\k<indent> +[^\r\n]*)*')
+    Assert-LauncherRedirectTree ($block.Value -split '\r?\n') @{
+        'service' = ''
+        'service.name' = '"dev.barantv.core.HomeRedirectService"'
+        'service.permission' = '"android.permission.BIND_ACCESSIBILITY_SERVICE"'
+        'service.enabled' = $candidate.ToString().ToLowerInvariant()
+        'service.exported' = 'true'
+        'service.label' = '@' + $ids['string/home_redirect_label']
+        'intent-filter' = ''
+        'action' = ''
+        'action.name' = '"android.accessibilityservice.AccessibilityService"'
+        'meta-data' = ''
+        'meta-data.name' = '"android.accessibilityservice"'
+        'meta-data.resource' = '@' + $ids['xml/home_redirect_service']
+    }
+    $tree = @(& $aapt dump xmltree --file $config $file.FullName)
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect redirect service configuration.' }
+    Assert-LauncherRedirectTree $tree @{
+        'accessibility-service' = ''
+        'accessibility-service.packageNames' = '"com.google.android.apps.tv.launcherx"'
+        'accessibility-service.accessibilityEventTypes' = '32' # typeWindowStateChanged
+        'accessibility-service.accessibilityFeedbackType' = '16' # feedbackGeneric
+        'accessibility-service.canRetrieveWindowContent' = 'false'
+        'accessibility-service.notificationTimeout' = '0'
+        'accessibility-service.description' = '@' + $ids['string/home_redirect_description']
+    }
+}
+$wallpapers = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+if (!$legacy) {
+    foreach ($key in $required.Keys) {
+        if ($required[$key] -ne '1920x1080') { continue }
+        if (!$paths[$key] -or !$wallpapers.Add($paths[$key])) { throw "Missing or aliased wallpaper $key." }
     }
 }
 foreach ($binding in @{ icon = 'mipmap/ic_launcher'; banner = 'drawable/tv_banner' }.GetEnumerator()) {
@@ -104,6 +209,10 @@ try {
                 $n += $read
             }
             if ([BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { continue }
+            if ($wallpapers.Contains($entry.FullName)) {
+                if ([BitConverter]::ToString($bytes,8,8) -ne '00-00-00-0D-49-48-44-52') { throw 'Invalid wallpaper header.' }
+                Assert-LauncherOpaquePng $stream $entry.Length
+            }
             $w = [Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes,16))
             $h = [Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes,20))
             $size = "$($w)x$h"
@@ -124,10 +233,13 @@ if ((Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ne $hash)
 [pscustomobject]@{
     Package = $Package
     VersionCode = $code
+    VersionName = $version
     Bytes = $file.Length
     Sha256 = $hash
     SignatureValid = $true
     HomeCandidate = $candidate
+    RedirectDeclared = $services.Count -eq 1
+    OpaqueWallpapers = $wallpapers.Count
     Permissions = $permissions
     CheckedPngs = $pngs.Count
     Branding = $required

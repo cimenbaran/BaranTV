@@ -311,7 +311,7 @@ private fun ResultPane(
             }
         } else {
             val scroll = rememberLazyGridState()
-            RevealGrid(scroll, results.indexOf(nav.pending), columns)
+            RevealGrid(scroll, results, nav, columns)
             LazyVerticalGrid(
                 GridCells.Fixed(columns), Modifier.weight(1f), state = scroll,
                 contentPadding = PaddingValues(6.dp),
@@ -342,7 +342,7 @@ private fun ResultPane(
             Spacer(Modifier.height(9.dp))
             Title("Recent searches")
             val scroll = rememberLazyGridState()
-            RevealGrid(scroll, suggestions.indexOf(nav.pending), columns)
+            RevealGrid(scroll, suggestions, nav, columns)
             LazyVerticalGrid(
                 GridCells.Fixed(columns), Modifier.weight(.74f), state = scroll,
                 contentPadding = PaddingValues(6.dp),

@@ -68,6 +68,11 @@ internal class AndroidActions(private val context: Context, private val inputs: 
         if (target is Target.App || target == Target.Stock) {
             request.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         }
+        // The independent recovery route must stay usable even across process death.
+        // Only a deliberate Resume in BaranTV may re-arm it.
+        if (target == Target.Stock && HomeRouting.connected.value) {
+            HomeRouting.pause(context, true)
+        }
         return try {
             context.startActivity(request)
             true

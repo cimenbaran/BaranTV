@@ -81,6 +81,11 @@ internal fun Modifier.destination(nav: Navigation, tag: String, index: Int = 0):
 }
 
 @Composable
+internal fun RevealLane(state: LazyListState, tags: List<String>, nav: Navigation) {
+    RevealRow(state, tags.indexOf(nav.pending))
+}
+
+@Composable
 internal fun RevealRow(state: LazyListState, index: Int) {
     LaunchedEffect(state, index) {
         if (index < 0) return@LaunchedEffect
@@ -97,18 +102,19 @@ internal fun RevealRow(state: LazyListState, index: Int) {
 }
 
 @Composable
-internal fun RevealGrid(state: LazyGridState, index: Int, columns: Int) {
+internal fun RevealGrid(state: LazyGridState, tags: List<String>, nav: Navigation, columns: Int) {
+    // Observe pending requests here so grid content and layout stay stable.
+    val index = tags.indexOf(nav.pending)
     LaunchedEffect(state, index, columns) {
         if (index < 0) return@LaunchedEffect
         val layout = state.layoutInfo
-        val full = layout.visibleItemsInfo.filter {
-            it.offset.y >= 0 && it.offset.y + it.size.height <= layout.viewportEndOffset
-        }
-        if (full.none { it.index == index }) {
-            val first = (full.firstOrNull()?.index ?: state.firstVisibleItemIndex) / columns
-            val rows = full.distinctBy { it.index / columns }.size
-            state.scrollToItem(scrollOrigin(index / columns, first, rows) * columns)
-        }
+        fun fullyVisible(item: androidx.compose.foundation.lazy.grid.LazyGridItemInfo) =
+            item.offset.y >= 0 && item.offset.y + item.size.height <= layout.viewportEndOffset
+        if (layout.visibleItemsInfo.any { it.index == index && fullyVisible(it) }) return@LaunchedEffect
+        val full = layout.visibleItemsInfo.filter(::fullyVisible)
+        val first = (full.firstOrNull()?.index ?: state.firstVisibleItemIndex) / columns
+        val rows = full.distinctBy { it.index / columns }.size
+        state.scrollToItem(scrollOrigin(index / columns, first, rows) * columns)
     }
 }
 

@@ -21,7 +21,7 @@ if (Test-Path -LiteralPath $file) { throw 'Frame exists. Use a new run ID.' }
 function Assert-BaranForeground {
     $resumed = Invoke-TvAdb $target.AdbPath $Serial @('shell', 'dumpsys activity activities | grep "topResumedActivity="')
     $focus = Invoke-TvAdb $target.AdbPath $Serial @('shell', 'dumpsys window | grep "mCurrentFocus="')
-    $main = '\s' + [regex]::Escape($Package) + '/(?:dev\.barantv)?\.MainActivity(?=\s|})'
+    $main = '\s' + [regex]::Escape($Package) + '/(?:dev\.barantv)?\.(?:MainActivity|HomeEntry)(?=\s|})'
     if ($resumed -cnotmatch $main -or $focus -cnotmatch $main) {
         throw 'Cannot verify foreground BaranTV window. No frame saved.'
     }

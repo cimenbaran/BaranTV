@@ -4,8 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.res.Resources
-import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -21,11 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -49,9 +43,7 @@ import dev.barantv.*
 import dev.barantv.R
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 
 private enum class Route(val title: String) {
     HOME("Home"), APPS("Apps"), SEARCH("Search"), SETTINGS("Settings"), INPUTS("Inputs"), RECOVERY("Recovery")
@@ -60,7 +52,7 @@ private enum class Route(val title: String) {
 internal typealias Manage = (item: LauncherItem, query: String?) -> Unit
 
 @Composable
-fun BaranTV(state: LauncherState, launcher: Launcher) {
+fun BaranTV(state: LauncherState, launcher: Launcher, homeRequest: Int = 0) {
     var route by rememberSaveable { mutableStateOf(Route.HOME) }
     val holder = rememberSaveableStateHolder()
     var selectedApp by rememberSaveable { mutableStateOf<String?>(null) }
@@ -80,6 +72,15 @@ fun BaranTV(state: LauncherState, launcher: Launcher) {
         selectedApp = null
         query = null
         request++
+    }
+    LaunchedEffect(homeRequest) {
+        if (homeRequest > 0) {
+            selectedApp = null
+            query = null
+            holder.removeState(Route.SETTINGS.name)
+            holder.removeState(Route.RECOVERY.name)
+            go(Route.HOME)
+        }
     }
     BackHandler(enabled = route != Route.HOME && selectedApp == null) {
         go(if (route == Route.RECOVERY) Route.SETTINGS else Route.HOME)
@@ -101,8 +102,8 @@ fun BaranTV(state: LauncherState, launcher: Launcher) {
             LocalLauncher provides launcher,
             LocalHeader provides header
         ) {
-            BoxWithConstraints(Modifier.fillMaxSize().background(Ink)) {
-                Wallpaper(route)
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                Wallpaper(home = route == Route.HOME)
                 val horizontal = maxWidth * .036f
                 val vertical = maxHeight * .035f
                 Column(
@@ -150,35 +151,6 @@ fun BaranTV(state: LauncherState, launcher: Launcher) {
             }
         }
     }
-}
-
-@Composable
-private fun Wallpaper(route: Route) {
-    if (Toggle.WALLPAPER !in LocalPrefs.current) return
-    val resources = LocalContext.current.resources
-    val wallpaper by produceState<ImageBitmap?>(null, resources) {
-        value = withContext(Dispatchers.IO) {
-            try {
-                BitmapFactory.decodeResource(resources, R.drawable.ambient_mountains)?.asImageBitmap()
-            } catch (_: Resources.NotFoundException) {
-                null
-            }
-        }
-    }
-    val image = wallpaper ?: return
-    Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-    val pure = Toggle.PURE_DARK in LocalPrefs.current
-    val home = route == Route.HOME
-    val scrim = remember(pure, home) {
-        val tone = if (pure) Color.Black else Ink
-        Brush.verticalGradient(
-            0f to tone.copy(alpha = if (pure) .62f else .21f),
-            .28f to tone.copy(alpha = if (pure) .51f else if (home) .06f else .18f),
-            .62f to tone.copy(alpha = if (home && !pure) .23f else .77f),
-            1f to tone.copy(alpha = .96f)
-        )
-    }
-    Box(Modifier.fillMaxSize().background(scrim))
 }
 
 @Composable
