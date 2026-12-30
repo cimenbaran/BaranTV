@@ -1,16 +1,16 @@
 # BaranTV progress
 
-2026-12-30 · **2.0.1 Home · untested · both acceptance gates NOT PASSED**
+2026-12-30 · **2.0.1 Home (4) installed · both acceptance gates NOT PASSED**
 
-The owner requested a combined build only and explicitly deferred testing and TV deployment. The new candidate brings Gaming from a6c2975 and Launcher 1.2.0 from 9e2a8f1 together on `dev/release-2.0.1`. See the [packaging record](QA_REPORT.md#combined-201-home). The measurements below describe earlier builds.
+The [combined trial](QA_REPORT.md#combined-201-home) covered release 37a8d1a on `dev/release-2.0.1`. The retained `work/BaranTV-2.0.1-Home.apk` passed the signed update check. The standard recovery build was exercised on the emulator. 104 JVM and 34 emulator cases passed. TCL blocked Home routing on reboot, so the permission was turned off. The TV is asleep. No sustained 60 FPS profile is verified.
 
 | Task | Status | Scope | Next step |
 |---|---|---|---|
-| G4-03 | PENDING_VERIFICATION | Combined Home package, version code 4, optional Home routing and separate Gaming library | Await approval before any tests or deployment |
+| G4-03 | PENDING_VERIFICATION | 37a8d1a · Combined physical Home update, G01–G04, recovery, boot, performance and Moonlight menu trials | Recheck first-save focus and grid timing. Boot routing, physical input, live HDMI and gameplay remain open |
 
-## Gaming menu trial · 2026-12-30
+## Earlier portable Gaming menu trial · 2026-12-30
 
-The owner authorized physical Moonlight trials with portable Sunshine, local pairing, the Steam Big Picture and Mini Metro menus and a direct 4K60 50 Mbps comparison. This superseded the earlier deferral for these tests only. See [measurements and cleanup](QA_REPORT.md#gaming--wi-fi-menu-trial--2026-12-30). The best provisional menu profile was 1080p60 20 Mbps AVC with low latency. No profile has demonstrated sustained gameplay at 60 FPS. The integrated APK was exercised on an emulator only. Both gates remain **NOT PASSED**.
+The owner authorized physical Moonlight trials with portable Sunshine, local pairing, the Steam Big Picture and Mini Metro menus and a direct 4K60 50 Mbps comparison. This superseded the earlier deferral for these tests only. See [measurements and cleanup](QA_REPORT.md#gaming--wi-fi-menu-trial--2026-12-30). The best provisional menu profile was 1080p60 20 Mbps AVC with low latency. No profile has demonstrated sustained gameplay at 60 FPS. In that window, the integrated APK was exercised on an emulator only. Both gates remain **NOT PASSED**.
 
 ## Physical Launcher window · 2026-12-30
 
@@ -27,15 +27,15 @@ Five tasks done and six pending verification including G4-03. The [combined plan
 | Task | Scope and exit evidence | Owner | Depends on | Status | Evidence / commit | Next step |
 |---|---|---|---|---|---|---|
 | G0-01 | References, current releases, capability matrix and contracts | Lead | Owner exception | DONE | All five 1672 × 941 PNGs and notes inspected, [official releases and boundaries](GAMING.md) · aa3b065 | Recheck if upgrading |
-| G0-02 | Installed components, compatibility and authorized setup | Lead | G0-01 | DONE | Portable Sunshine v2026.914.233613 and Moonlight 12.2 verified and paired on approved hardware | Restore temporary host connectivity for future trials |
+| G0-02 | Installed components, compatibility and authorized setup | Lead | G0-01 | DONE | Existing Moonlight 12.2 pairing also worked with the installed Sunshine service | Retain the service and avoid running a second host |
 | G1-01 | Pairing, baseline video, audio and input | Lead | G0-02 | PENDING_VERIFICATION | 1080p60 menu, sound and resume worked | Sustained gameplay and TV controller input |
 | G2-01 | Host, catalog, preferences and provenance rules with JVM tests | Core | G0-01 | DONE | c7c12fb · 14 additional JVM tests including DataStore, bounded history, host identity and profile policy | Integrate with G2-02 and G2-03 |
-| G2-02 | G01–G05, focus, editors and visual states | UI | G0-01 | PENDING_VERIFICATION | d61016f · Five native screens reviewed at 1× and 2× text using JVM fixtures | Physical comparison, remote and IME validation |
-| G2-03 | Shell, Android adapters, launch lifecycle, tests and release controls | Lead | G0-01 | PENDING_VERIFICATION | d61016f · 14 controller and platform policy tests passed, Launcher retained | Check on-device resolver, LAN and real return |
+| G2-02 | G01–G05, focus, editors and visual states | UI | G0-01 | PENDING_VERIFICATION | 37a8d1a · G01–G04 compared on TCL. First-save focus moved to header | Recheck focus, physical remote, IME and G05 failure state |
+| G2-03 | Shell, Android adapters, launch lifecycle, tests and release controls | Lead | G0-01 | PENDING_VERIFICATION | 37a8d1a · Local PC check, external client and return worked | Validate physical controls and failure paths |
 | G2-04 | Navigation and Launcher regression scenarios | QA | G0-01 | DONE | d61016f · 34 shared navigation tests plus 2 JVM rendering tests passed. Instrumentation APK built | Hardware and Android execution tracked by G4-02 |
-| G3-01 | Progressive tests and measured limits | Lead | G1-01 | PENDING_VERIFICATION | Direct 4K AVC failure and HEVC stutter, presentation rates measured | Verify sustainable baseline before further steps |
+| G3-01 | Progressive tests and measured limits | Lead | G1-01 | PENDING_VERIFICATION | 37a8d1a · HEVC menu trials at 1080p, 1440p and 4K. 4K60/40 averaged 51.02 surface updates/s | Establish a sustained baseline before higher bitrates |
 | G4-01 | Combined acceptance plan and candidate package checks | Lead + QA | G2 | DONE | d61016f · Standard signed 2.0.0 (3) verified, combined matrix and rollback reviewed | Ask for availability, no automatic deployment |
-| G4-02 | Physical visual, functional, performance and rollback acceptance | Lead | G1–G4-01 | PENDING_VERIFICATION | Emulator 33/34 then 34/34, physical stream via Moonlight only | Review intermittent dialog failure and run approved combined trials |
+| G4-02 | Physical visual, functional, performance and rollback acceptance | Lead | G1–G4-01 | PENDING_VERIFICATION | 37a8d1a · Emulator 34/34, physical combined update, recovery and client return checked | Resolve boot, focus and frame timing. Verify input and live HDMI |
 
 ## Launcher 1.2.0 window · 2026-12-30
 
@@ -71,9 +71,9 @@ The Android Home role remains assigned to BaranTV. On this firmware the Home key
 |---|---|---|
 | G0 | PENDING_VERIFICATION | Official source, matrix, designs and approved host/client setup checked under the owner exception. Phase 1 remains open. |
 | G1 | PENDING_VERIFICATION | Local pairing, menu video and sound confirmed. Sustained gameplay and controller evidence remain open. |
-| G2 | PENDING_VERIFICATION | All five screens and integration implemented. Local checks passed. Real client, LAN, remote/IME, UI comparison and Launcher/HDMI regression on TCL remain open. |
-| G3 | PENDING_VERIFICATION | 1080p and 4K menu results recorded. Sustained performance, intermediate profiles and acceptance of limits remain open. |
-| G4 | PENDING_VERIFICATION | Local release and plan ready. Physical recovery, both checklist reviews, performance evidence and owner sign-off still required. |
+| G2 | PENDING_VERIFICATION | Client, LAN, return, ten visual comparisons and Launcher regression checked. Physical input, G05 failure, first-save focus and live HDMI remain open. |
+| G3 | PENDING_VERIFICATION | Menu samples at three resolutions recorded. Stable gameplay and acceptance of limits remain open. |
+| G4 | PENDING_VERIFICATION | Signed update, stock escape and performance measured. Both checklists, startup behavior and owner sign-off remain open. |
 
 Section 8 of UI_DESIGN remains open for physical evidence. The pre-gate coding order is an owner-approved exception, never retrospective evidence of gate passage. The client handoff, optional wake limitation, manual settings and no-art fallback are documented in [Gaming](GAMING.md).
 
@@ -85,7 +85,7 @@ Section 8 of UI_DESIGN remains open for physical evidence. The pre-gate coding o
 
 ## Changelog
 
-- 2026-12-30 · G4-03 combined the two version-code-3 branches as 2.0.1 (4). The owner deferred testing and TV deployment.
+- 2026-12-30 · G4-03 merged a6c2975 and 9e2a8f1 as 37a8d1a, version 2.0.1 (4). After the initial packaging-only request the owner authorized the combined trials above.
 
 - 2026-12-30 · G0-02 verified, G1-01 and G3-01 measured in part, G4-02 emulator rerun passed. Steam session ended, temporary host and network access stopped, TV standby verified.
 

@@ -1,6 +1,6 @@
 # BaranTV combined acceptance plan
 
-**2.0.1 Home (4) is packaged only.** The owner deferred all testing and deployment. Keep the signed standalone 1.2.0 Home and earlier 2.0.0 standard packages separate from this [new candidate](QA_REPORT.md#combined-201-home). Both physical gates remain open. This plan authorizes no deployment, including to an emulator. Use the [project goal](../CODEX_GOAL.md) and [design checklists, sections 7 and 8](UI_DESIGN.md) for sign-off. Record actual results in [QA_REPORT.md](QA_REPORT.md) and update the [tracker](MILESTONES.md).
+**2.0.1 Home (4) was tested on the TCL.** See the [combined results](QA_REPORT.md#combined-201-home) for checks completed on the emulator and TV. Recheck first-game focus, grid frame times, physical input, active HDMI, boot routing and sustained gameplay before sign-off. Both physical gates remain open. This plan authorizes no deployment, including to an emulator. Use the [project goal](../CODEX_GOAL.md) and [design checklists, sections 7 and 8](UI_DESIGN.md) for sign-off. Record actual results in [QA_REPORT.md](QA_REPORT.md) and update the [tracker](MILESTONES.md).
 
 ## Agree on the window
 

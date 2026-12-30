@@ -2,9 +2,9 @@
 
 ## Stop optional Home routing
 
-These steps come from the standalone 1.2.0 trial. The combined 2.0.1 Home candidate has the same controls and awaits verification. Both predecessor APKs have a lower version code. Preserve the current app data and avoid using a downgrade or uninstall for recovery.
+The stock escape and Accessibility off switch worked on the TCL with both 1.2.0 and 2.0.1 Home. A signed standard 2.0.1 build was verified as a same-code replacement on the emulator only. A local recovery copy is retained. Preserve data and avoid downgrade or uninstall. See [the 2.0.1 trial](QA_REPORT.md#combined-201-home).
 
-**Current TCL result** — The Home service is off. The Google TV Home key and the BaranTV app tile work independently. The TCL startup policy blocked automatic service binding at reboot. If it shows enabled after a package update but Home goes to Google TV, check BaranTV's Home routing status as well. A normal off/on cycle in Accessibility restored binding after an update. This is a manual recovery option, not a verified startup fix.
+**Current TCL result** — The Home service is off. The Google TV Home key and the BaranTV app tile work independently. The TCL startup policy blocked automatic service binding at reboot. If it shows enabled after a package update but Home goes to Google TV, check BaranTV's Home routing status as well. A normal off/on cycle in Accessibility restored binding after an earlier update. Automatic restart remains blocked on AU02.
 
 * **Independent switch** — Use the remote's Android Settings button. Under Accessibility → Services → BaranTV Home, disable the service and confirm. On the tested Turkish UI this is **Erişilebilirlik → Hizmetler → BaranTV Home → Etkinleştir**. Then check Home. Where the OS honors the chosen Home app, also select Google TV in the system Home chooser.
 * **Inside BaranTV** — Choose Settings → System & recovery → Recovery & System → Open Stock Launcher. This pauses routing before opening Google TV. Repeated Home presses should stay in Google TV on the tested firmware. Reopen BaranTV from Apps, then use Settings → System & recovery → Home routing → Resume. The pause survives preference resets.

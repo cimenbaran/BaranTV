@@ -2,11 +2,65 @@
 
 ## Combined 2.0.1 Home
 
-**2026-12-30 · G4-03 · packaged, untested.** The owner requested the combined Home APK and deferred all testing and TV deployment. The source combines dev/gaming at a6c2975 with dev/launcher-1.2 at 9e2a8f1. Both predecessors used code 3. The new release uses package `dev.barantv`, version 2.0.1, code 4 and the existing local signing identity.
+**2026-12-30 · 37a8d1a · G4-03 · PENDING_VERIFICATION.** The owner subsequently authorized the combined update, reboot, normal Home permission controls and menu-only testing with the already installed Sunshine service and existing pairing. Both acceptance gates remain **NOT PASSED**.
+
+### Package, tests and recovery artifact
+
+- The retained `work/BaranTV-2.0.1-Home.apk` matches the packaging digest below. Verified version, HOME registration, signer continuity, permissions and wallpapers with `scripts/Test-LauncherPackage.ps1`. Pulled the installed 1.2.0 Home binary before updating. Saved its hash, inventory, launcher state, a pre-update frame and a signed same-code Standard recovery APK locally. The backup excludes private app data.
+- Offline Gradle tasks `:app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug` passed. The 68 JVM tests are included in the **104/104** total with `:app:testDebugUnitTest -PjvmNavigation=true` (34 navigation and two rendering cases added). Android 14 instrumentation on an isolated emulator passed **34/34** (18 Launcher, six HDMI, ten Gaming). Navigation scenarios overlap across runtimes.
+- On the emulator, an in-place signed 1.2.0 Home → 2.0.1 Home → 2.0.1 Standard sequence kept a changed clock preference. The last generic Gradle release output is **Standard** (HOME disabled), SHA-256 `353CAD096E3EF740B4D91375BD60DD45293ABDB070BE714FB4D70A34E557B988`. The physical unit stayed on the separately retained **Home** build.
+
+### Physical update and recovery
+
+TCL G10 AU02, Android 14, 1920 × 1080 logical UI at 320 dpi. Verified stock, Settings and app details routes. The signed update preserved five pins. The installed APK matched the retained Home build. Cold launch was 1,436 ms, warm return 79 ms and first measured post-reboot launch 987 ms. Sampled PSS was 126,470 KiB after the game and 104,756 KiB at the end. No BaranTV crash appeared in the checked logs.
+
+Enabled BaranTV Home via the ordinary permission dialog. The service bound and handled single and repeated ADB Home events. Open Stock Launcher paused redirection. Home stayed at Google TV until BaranTV was reopened and routing resumed. After a verified reboot, the Android Home role still named BaranTV and permission was enabled, but the service was unbound. The TCL startup log reported a forbidden service bind. Repeated Home arrived at Google TV. Disabled the service in Settings as requested and verified both the UI and service state. The app tile works. Stock packages and the existing role were preserved.
+
+Apps grid measurements used a warm-up and three sets of three loops (right ×4, down ×2, left ×4, up ×2). Per-process `gfxinfo` deltas showed 37, 31 and 16 janky frames per 324 before reboot (84/972, 8.64%) and 32, 23 and 13 after (68/972, 7.00%). The earlier standalone 10/892 used a different session and workload. Recheck frame timing under matched conditions before attributing the change.
+
+### Side-by-side review
+
+| Reference | Physical observation |
+|---|---|
+| L01 Home | Ambient background, local date, one row of five real favorites, recents, plus Gaming and Inputs in the header. |
+| L02 Apps | Five-column grid, 15 items, filters and focused tile visible. |
+| L03 Search | On-screen keyboard and local results. The query `moon` returned only Moonlight and could be cleared. |
+| L04 Management | Hold OK opened the right-hand panel over the current screen. Destructive uninstall omitted. |
+| L05 Settings | Two columns, visible appearance, wallpaper, clock and focus controls. |
+| L06 Recovery | Four actions and Back worked for navigation. Tested stock escape. No preference reset. |
+| Inputs | Three standby ports. Pinned HDMI 3 sixth, verified it, then removed it. Live switching remains open. |
+| G01 Gaming | Real PC and one title with a neutral tile. First save moved focus to the Home header while Gaming remained selected. Down returned to content. |
+| G02 Details | Favorite toggle restored. Open Moonlight handed off to the external client. Back restored detail focus. Repeated requests deduplicated. |
+| G03 Connection | Explicit check showed online. Status later expired. Pairing and PC selection remained in Moonlight. |
+| G04 Profiles | Reviewed four requests and Maximum eligibility. Performance remained requested. Applied settings were controlled manually in Moonlight. |
+| G05 Status | Successful client handoff was immediate. No separate physical frame captured for the transient or failure states. |
+
+Five favorites, the PC, Mini Metro and one request remained after reboot. A request conveys no proof of play time. All TV navigation used ADB. Physical remote, gamepad, large-text acceptance on TV and live HDMI remain open.
+
+### HEVC menu measurements
+
+The installed Sunshine service and Moonlight 12.2 used the existing pairing. The same Mini Metro menu session resumed between trials. Bitrates are requested targets. Means are from short samples. The last column uses the Moonlight SurfaceView's valid SurfaceFlinger presentation timestamp intervals, independent of client counters.
+
+| Target | Mbps | Samples | In FPS | Client FPS | Network ms | Decode ms | Surface updates/s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Steam Big Picture 1080p60 | 20 | 3 | 60.12 | 60.12 | 2.67 | 6.06 | 45.73 |
+| Mini Metro 1080p60 | 20 | 4 | 60.10 | 60.09 | 2.75 | 6.24 | 46.31 |
+| Mini Metro 1440p60 | 30 | 4 | 60.04 | 60.04 | 2.25 | 1.34 | 47.10 |
+| Mini Metro 4K60 | 40 | 4 | 59.98 | 60.10 | 2.00 | 17.54 | 51.02 |
+| 4K frame cap | 40 | 4 | 59.03 | 59.04 | 2.00 | 18.21 | 50.76 |
+| 4K cap repeat | 40 | 3 | 59.01 | 59.01 | 3.67 | 18.85 | 51.31 |
+
+Network drops read 0% in all 22 samples. Additional windows without screenshots averaged 43.77, 51.17 and 50.88 updates/s for 1440p, 4K and capped 4K. The idle Steam screensaver may have affected some samples. The cap repeat followed a fresh foreground menu check. A 60 Hz frame lasts 16.67 ms. Mean 4K decode exceeded that interval and the cap did not bring observed presentation to 60/s. These are menu measurements without optical or input-latency verification. No stable gameplay profile established. Stopped escalation at 40 Mbps.
+
+An active unmuted stereo 48 kHz track was present. No listening test or gameplay. Closed Mini Metro and ended the Big Picture stream. Restored Moonlight's original 4K60, 80 Mbps, HEVC, lowest latency, HDR off and statistics off. The 80 Mbps setting was restored only. Steam and the existing Sunshine service remained running. No driver, firewall or monitor changes. Verified TV asleep and screen off.
+
+### Initial packaging
+
+**2026-12-30 · G4-03 · packaging stage.** The owner requested the combined Home APK and deferred all testing and TV deployment. The source combines dev/gaming at a6c2975 with dev/launcher-1.2 at 9e2a8f1. Both predecessors used code 3. The new release uses package `dev.barantv`, version 2.0.1, code 4 and the existing local signing identity.
 
 The offline Gradle 8.13 wrapper ran `:app:packageRelease` with `-PenableHome=true`, the existing private signing inputs and `-x :app:lintVitalRelease` for this packaging-only request. Normal build settings remain unchanged. R8 packaging succeeded. Gradle reported deprecated features and left symbols in two native dependency libraries. Output `app/build/outputs/apk/release/app-release.apk` was delivered as `BaranTV-2.0.1-Home.apk` (5,826,241 bytes). SHA-256 `0E90DEF6DCFDDA2F9015F9AAD22D0C64ED18E3B0C96CF0A873846D1F6CDF32B6`.
 
-No tests, lint, independent signature or package audit, installation, device access or streaming occurred for this build. When authorized, verify the Home variant and signing continuity, preference preservation, focus and return from Moonlight, independent recovery and actual Home behavior after restart. The known TCL boot restriction from 1.2.0 remains open. The earlier menu measurements and test counts below do not establish 2.0.1 acceptance.
+The initial packaging step preceded the owner's authorization for the trials above. Older results below describe separate sessions.
 
 ## Gaming · Wi-Fi menu trial · 2026-12-30
 

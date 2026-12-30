@@ -1,6 +1,6 @@
 # BaranTV
 
-**2.0.1 Home (4) · untested candidate.** The combined release includes the 1.2.0 wallpaper, focus and optional Home routing changes alongside Gaming. Both earlier branches used version code 3. The signed Home package keeps `dev.barantv` and its existing data locations. The [packaging record](docs/QA_REPORT.md#combined-201-home) describes what is still pending. No 2.0.1 deployment has been performed.
+**2.0.1 Home (4)** combines Launcher 1.2.0 with Gaming. The signed in-place update on a TCL G10 preserved favorites and opened the paired Moonlight client. Home still returns to Google TV after reboot. See the [device and streaming results](docs/QA_REPORT.md#combined-201-home) for the measured limits and remaining acceptance checks.
 
 An offline-first Android TV launcher designed for a remote. The first run opens an empty Favorites lane. Choose **Open Apps**, highlight a TV app and hold OK to pin it. Select an app with OK to open it. Use **Settings → Applications** for the same management actions without a long press. Hiding is local to BaranTV. The Android package remains available through **Hidden apps**.
 
@@ -16,7 +16,7 @@ Use **Add game** for a local title. Select a game to assign or edit its PC, mark
 
 ## Optional Home routing
 
-**TCL G10 AU02 on 1.2.0** — The service worked during the active session. The firmware blocked binding after reboot even though the permission remained listed. The trial ended with the service disabled. Use the BaranTV tile to launch it. See [device results](docs/QA_REPORT.md).
+**TCL G10 AU02 on 1.2.0 and 2.0.1** — The service worked during the active session. The firmware blocked binding after reboot even though the permission remained listed. The trial ended with the service disabled. Use the BaranTV tile to launch it. See [device results](docs/QA_REPORT.md).
 
 On the tested TCL, Android can record BaranTV as Home while the firmware still opens Google TV. The signed Home variant adds **Settings → System & recovery → Home routing**. Select BaranTV in Android's Home chooser and enable **BaranTV Home** in Android Accessibility only if you want this behavior. The service checks for the Google TV Home window. It has no window-content or key-filtering capability. A brief Google TV transition may be visible.
 

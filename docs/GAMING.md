@@ -1,5 +1,9 @@
 # BaranTV Gaming · integration and setup
 
+## 2.0.1 on TCL · 2026-12-30
+
+The [combined trial](QA_REPORT.md#combined-201-home) verified the manual PC check, external Moonlight 12.2 launch, return to game details and existing pairing with the installed Sunshine service. Leave that service in place. Avoid starting the earlier portable host alongside it. The HEVC menu tests covered 20, 30 and 40 Mbps targets. No sustained gaming profile has passed acceptance. The initial inventory below predates this setup.
+
 ## G0 review · 2026-12-29
 
 The [owner decision](MILESTONES.md) permits development while the TV is in use. No TV interrogation, installation, pairing, waking, game launch, network probe or streaming test was performed in this review. All five [Gaming designs](ui-design/gaming/DESIGN_NOTES.md) were inspected individually. The six Launcher references, four original assets and HDMI extension remain applicable.
