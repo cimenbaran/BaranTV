@@ -1,6 +1,10 @@
 # BaranTV progress
 
-2026-12-29 · Phase 2 development on dev/gaming. **Both acceptance gates NOT PASSED**. Phase 1 implementation preserved at bf5d2bb, six tasks done and five pending verification.
+2026-12-30 · **Both acceptance gates NOT PASSED**. Standalone Launcher physical checks completed in part. Six tasks done, four pending verification and one blocked on actual HOME routing.
+
+## Physical Launcher window · 2026-12-30
+
+The owner approved standalone Launcher tests after a verified backup and then requested a retained HOME selection via the system picker. See [physical results](QA_REPORT.md#standalone-launcher--physical-tv--2026-12-30). BaranTV is selected but Home still opens Google TV. No integrated deployment, games or streaming. The earlier deferral below remains historical.
 
 ## Owner decision · 2026-12-29
 
@@ -31,12 +35,12 @@ Phase 2 implementation and noninteractive verification are complete. Four tasks 
 | L1-01 | Build, contracts and lifecycle | Lead | L0 | DONE | d305a94 · clean source build at fce9235 and retest after 8db3a42 | Keep builds reproducible |
 | L1-02 | Discovery, explicit actions and DataStore | Core | L1-01 contracts | DONE | d305a94 · 18 JVM tests, launch and persistence on emulator | Device acceptance in L4 |
 | L1-03 | HDMI discovery, safe dispatch and persistence | Core | L1-02 | DONE | f70cddd · six additional JVM tests, three TCL routes resolved | Live dispatch pending in L4-02 |
-| L2-01 | Shell, navigation, Home, Apps, Search and Management | UI | L1 | PENDING_VERIFICATION | d305a94, 8db3a42, 852a11e, 098b7d1 · 7 UI JVM tests and combined emulator suite | Verify remote, populated grid, app switching and visual fidelity on TV |
-| L2-02 | Branding, settings and standalone recovery | Lead | L1 | PENDING_VERIFICATION | d305a94, 098b7d1 · 9 PNG resources, dialogs, settings, reset and large text checked locally | Stock tile, legibility, real settings and screenshot review |
-| L2-03 | Inputs tab and shared HDMI/app favorites | Lead | L1-03 | PENDING_VERIFICATION | f70cddd · six HDMI navigation tests and local snapshot preview | Verify detection, cable states, switching and return on TCL with owner |
-| L3-01 | HOME registration and independent recovery | Lead | L1–2 | PENDING_VERIFICATION | d305a94, fce9235 · alias disabled in signed standard variant, stock routes resolve | Demonstrate fallback in an approved window before trialing HOME |
+| L2-01 | Shell, navigation, Home, Apps, Search and Management | UI | L1 | PENDING_VERIFICATION | d305a94, 8db3a42, 852a11e, 098b7d1 · 7 UI JVM tests and combined emulator suite | Physical grid and returns verified. Investigate ambient wallpaper frame loss |
+| L2-02 | Branding, settings and standalone recovery | Lead | L1 | PENDING_VERIFICATION | d305a94, 098b7d1 · 9 PNG resources, dialogs, settings, reset and large text checked locally | Six frames, settings and recovery checked. Owner review and physical large text pending |
+| L2-03 | Inputs tab and shared HDMI/app favorites | Lead | L1-03 | PENDING_VERIFICATION | f70cddd · six HDMI navigation tests and local snapshot preview | Ports and mixed pins checked. Active signal and return pending |
+| L3-01 | HOME registration and independent recovery | Lead | L1–2 | BLOCKED | Standard and HOME candidate tested. Role and actual Home disagree | Preserve stock and seek fallback acceptance |
 | L4-01 | Diagnostics, packaging and automated tests | QA | L0 | DONE | fce9235, 8db3a42, 852a11e, 098b7d1 · 25 JVM and 18 emulator tests pass, lint 0 errors, signed package audit and preflight pass | Use deployment and rollback scripts during approved trials |
-| L4-02 | Release and physical acceptance | Lead | L1–3 | PENDING_VERIFICATION | [QA report](QA_REPORT.md) · release 1.1.0 from f70cddd built locally | Owner test window and hardware acceptance required |
+| L4-02 | Release and physical acceptance | Lead | L1–3 | PENDING_VERIFICATION | [QA report](QA_REPORT.md) · release 1.1.0 from f70cddd built locally | Live HDMI, remaining hardware checks, performance and owner acceptance pending |
 | L4-03 | HDMI regression and package verification | QA | L1-03, L2-03 implementation | DONE | f70cddd · 31 JVM and 24 emulator tests passed, signed release verified | See physical checks in L4-02 |
 
 ## Phase 2 gate · NOT PASSED
@@ -54,10 +58,12 @@ Section 8 of UI_DESIGN remains open for physical evidence. The pre-gate coding o
 ## Phase 1 gate evidence · NOT PASSED
 
 - Build, release, offline audit, emulator navigation, preference writes and smoke tests are documented in [QA_REPORT.md](QA_REPORT.md). All ten handoff PNGs checked against Git. The initial UI checklist item is complete. The hardware-dependent items in [UI_DESIGN.md](UI_DESIGN.md) stay open.
-- The original Launcher-only estimate was about 20 minutes. Use the expanded [combined plan](ACCEPTANCE_PLAN.md) for future windows. Only one operator may install the standard signed release, exercise the TV remote flow, launch and return, test fresh BaranTV preference reset, collect approved launcher-only frames and check recovery. No change to default HOME or TV reboot is included. Await explicit owner agreement before starting.
-- [Device procedure](DEVICE_TESTS.md) and [rollback](RECOVERY.md) describe preflight, exit routes, measurements and the separate opt-in trial. Actual stock return, maintained TV functionality, controller and physical remote, restart, offline behavior, resource measurements, six visual comparisons and owner sign-off are outstanding. No assumption of firmware restrictions until observed.
+- Physical window completed in part. Stock recovery, six screen comparisons, process restart, launcher preferences and performance were exercised. Home still targets Google TV after the supported selection.
+- Use [device procedure](DEVICE_TESTS.md) and [rollback](RECOVERY.md) in later windows. Remaining blockers and untested cases are in the physical QA report.
 
 ## Changelog
+
+- 2026-12-30 · L2-01 through L4-02 received standalone physical evidence. L3-01 blocked by actual stock HOME routing. No Phase 2 trials.
 
 - 2026-12-29 · G4-01 reviewed after d61016f. The candidate signature matches the preserved 1.1.0 baseline and the standard HOME alias is disabled. Published aa3b065, c7c12fb and d61016f to the dedicated dev/gaming branch. No device deployments, host changes or physical evidence. G4-02 awaits owner availability.
 

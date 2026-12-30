@@ -1,5 +1,38 @@
 # BaranTV verification
 
+## Standalone Launcher · physical TV · 2026-12-30
+
+L2-01 to L4-02, TCL G10 / Android 14 AU02, 60 Hz, 1920×1080 logical, 320 dpi. The owner approved a Launcher-only window, then requested a retained BaranTV selection through the Android picker. The new local preflight backup and its integrity check completed before installation. One operator used the paired transport. The integrated build, Gaming, PC and streaming were outside the window. No personal captures or backup data belong in Git.
+
+**HOME outcome · blocked.** An ordinary signed 1.1.0 installed with its alias disabled. The independent Home and Settings routes worked with ADB and the owner confirmed both physical buttons. The TV tile, Android Settings, package-specific application details, local reset and explicit stock return worked before the candidate trial. The signed version-code 2 candidate from f70cddd with enableHome=true passed package checks. Its signing certificate and code matched the standard package. Only AndroidManifest.xml and version-control metadata differed inside the APK.
+
+The operator selected BaranTV in the supported HOME settings screen at the owner's request. Reopening showed BaranTV selected, with dev.barantv holding the HOME role. The default MAIN/HOME resolver still returned the stock package, priority 2. Setup recovery had priority 1 and BaranTV 0. Two injected Home presses from Android Settings went to stock, even after dev.barantv/.HomeEntry ran as type=home. Owner button results above predate this change. No shell default assignment, remap, stock disablement, forced uninstall or reboot. The role remains selected as requested. Rechecked the Google TV application tile, stock dispatch and Settings return, then left the clean BaranTV Home screen visible. All other installed and enabled package sets and the 19 compared system settings were unchanged. No app crash or ANR surfaced in the retained Android events.
+
+| Case | Observed on standalone 1.1.0 |
+|---|---|
+| L01, L02 | Verified 0, 1, 6 and 8 favorites, one scrolling lane, actual 14-tile Android TV catalog, partial last row, A–Z, favorite and recently installed filters, empty favorite action, app return and recents deduplication. |
+| L03 | Checked remote keyboard, Shift, symbols, space, cursor edits, clearing, mixed case, empty result, recall, ten distinct searches and no additional entry while history disabled. Settings and Play Store returned to the search result. Play Store took two Back events. |
+| L04, L05 | Long OK, short OK, modal cancel, alternate management directory, app details identity, mixed reorder cancel/save, local hide/search exclusion and unhide, refresh, scroll bounds, appearance choices, six accents, both clocks, visibility controls, motion override, accessibility, history confirmations and About worked. |
+| L06 | Exercised all four cards. Canceled then confirmed a reset of fresh test preferences only. Restart of the cached app process preserved test preferences and mixed HDMI order before reset. Package-only implicit start failed. Explicit component and real Google TV tile launches worked. |
+| Inputs | Three standby ports. Added ports 1 and 3, reordered port 3, removed port 1, checked input-specific actions and persistence. No signal or cable manipulation. |
+| Visual review | Compared all six private frames with the originals. Single-row Home, five columns, right panel, settings panes and standalone cards fit. Lighter clock, real banners, Inputs header, subtler focus and localized app names differ. No voice/language controls or direct uninstall. |
+
+### Physical measurements
+
+Cold total/wait 1692/1745 ms, hot 166/172 ms, restarted cold 1314/1322 ms. One sample each. Direct candidate alias COLD 896 ms. First idle PSS/RSS 91604/142256 KiB, return PSS 93327 KiB. Brief CPU snapshots 0% and 1%. The mixed first process recorded 563/2080 janky frames, p50/p90/p95/p99 25/48/65/113 ms. These include transitions.
+
+The isolated grid sequence used one warm-up and three passes of right ×4, down ×2, left ×4, up ×2 for each wallpaper. Same 14 apps, default motion, same gfx collection interval. Frame deltas and end PSS below.
+
+| Wallpaper | Janky / rendered | PSS KiB |
+|---|---:|---:|
+| Ambient | 100 / 298 | 119976 |
+| Solid | 1 / 298 | 102885 |
+| Ambient repeated | 100 / 297 | 111082 |
+
+The difference reproduced. The cause within the rendering pipeline remains unproven. Restored the original ambient wallpaper. A separate 13-item dark configuration with reduced motion and high visibility produced 0/30 janky frames. Do not compare it as a controlled single-variable run.
+
+Ran the archived f70cddd Launcher wrapper offline with JDK 17, Gradle 8.13, testDebugUnitTest, assembleDebugAndroidTest and lintDebug. All 31 JVM cases passed and lint reported no issues. The instrumentation APK was built only. Earlier emulator results remain separate. Pending physical coverage includes a live HDMI signal and return, unplug, reboot, true offline recovery, package loss, large fonts and external keyboard/controller. Actual Home routing and reproducible frame loss prevent full sign-off.
+
 ## Combined 2.0.0 candidate · 2026-12-29 · d61016f
 
 The [owner-approved exception](MILESTONES.md) permits implementation and offline verification. The [combined acceptance plan](ACCEPTANCE_PLAN.md) lists the unexecuted steps. Both gates remain **NOT PASSED**. No ADB access, deployment to a TV or emulator, pairing, host endpoint probing, external client dispatch, streaming, capture of a user screen, display changes or HOME changes occurred in this phase.
