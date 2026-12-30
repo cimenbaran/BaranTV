@@ -2,30 +2,34 @@
 
 2026-12-30 · **Both acceptance gates NOT PASSED**. Standalone Launcher physical checks completed in part. Six tasks done, four pending verification and one blocked on actual HOME routing.
 
+## Gaming menu trial · 2026-12-30
+
+The owner authorized physical Moonlight trials with portable Sunshine, local pairing, the Steam Big Picture and Mini Metro menus and a direct 4K60 50 Mbps comparison. This superseded the earlier deferral for these tests only. See [measurements and cleanup](QA_REPORT.md#gaming--wi-fi-menu-trial--2026-12-30). The best provisional menu profile was 1080p60 20 Mbps AVC with low latency. No profile has demonstrated sustained gameplay at 60 FPS. The integrated APK was exercised on an emulator only. Both gates remain **NOT PASSED**.
+
 ## Physical Launcher window · 2026-12-30
 
 The owner approved standalone Launcher tests after a verified backup and then requested a retained HOME selection via the system picker. See [physical results](QA_REPORT.md#standalone-launcher--physical-tv--2026-12-30). BaranTV is selected but Home still opens Google TV. No integrated deployment, games or streaming. The earlier deferral below remains historical.
 
-## Owner decision · 2026-12-29
+## Owner decision · 2026-12-29 (historical)
 
 The owner explicitly authorized Phase 2 implementation before Phase 1 physical acceptance. This exception overrides the sequencing clauses in AGENTS, CODEX_GOAL and UI_DESIGN for development, local checks, documentation and Git only. Defer L3–L4 hardware acceptance, installation, G1 and G3. No APK deployment to any target, TV interaction, pairing, streaming or desktop interruption. Ask for availability with a combined acceptance plan before testing. This does not authorize HOME or other system changes.
 
 ## Gaming work
 
-Phase 2 implementation and noninteractive verification are complete. Four tasks done, four pending verification and two blocked on approved physical setup and trials. The [combined plan](ACCEPTANCE_PLAN.md) is ready for scheduling. The [signed candidate record](QA_REPORT.md#release-audit) covers `app/build/outputs/apk/release/app-release.apk` from d61016f. The one-row Home, mixed HDMI pins, standalone Recovery, device safety policy and earlier evidence remain in place.
+Five tasks done and five pending verification. The [combined plan](ACCEPTANCE_PLAN.md) still needs real controller input, sustained gameplay and integrated TV acceptance. The [signed candidate record](QA_REPORT.md#release-audit) covers `app/build/outputs/apk/release/app-release.apk` from d61016f. The one-row Home, mixed HDMI pins, standalone Recovery, device safety policy and earlier evidence remain in place.
 
 | Task | Scope and exit evidence | Owner | Depends on | Status | Evidence / commit | Next step |
 |---|---|---|---|---|---|---|
-| G0-01 | References, current releases, capability matrix and contracts | Lead | Owner exception | DONE | All five 1672 × 941 PNGs and notes inspected, [official releases and boundaries](GAMING.md) · aa3b065 | Validate the candidate pair under G0-02 |
-| G0-02 | Installed components, compatibility and authorized setup | Lead | G0-01 | PENDING_VERIFICATION | Local inventory only | Check target and obtain owner approval |
-| G1-01 | Pairing, baseline video, audio and input | Lead | G0-02 | BLOCKED | No pairing or stream | Owner window |
+| G0-01 | References, current releases, capability matrix and contracts | Lead | Owner exception | DONE | All five 1672 × 941 PNGs and notes inspected, [official releases and boundaries](GAMING.md) · aa3b065 | Recheck if upgrading |
+| G0-02 | Installed components, compatibility and authorized setup | Lead | G0-01 | DONE | Portable Sunshine v2026.914.233613 and Moonlight 12.2 verified and paired on approved hardware | Restore temporary host connectivity for future trials |
+| G1-01 | Pairing, baseline video, audio and input | Lead | G0-02 | PENDING_VERIFICATION | 1080p60 menu, sound and resume worked | Sustained gameplay and TV controller input |
 | G2-01 | Host, catalog, preferences and provenance rules with JVM tests | Core | G0-01 | DONE | c7c12fb · 14 additional JVM tests including DataStore, bounded history, host identity and profile policy | Integrate with G2-02 and G2-03 |
 | G2-02 | G01–G05, focus, editors and visual states | UI | G0-01 | PENDING_VERIFICATION | d61016f · Five native screens reviewed at 1× and 2× text using JVM fixtures | Physical comparison, remote and IME validation |
 | G2-03 | Shell, Android adapters, launch lifecycle, tests and release controls | Lead | G0-01 | PENDING_VERIFICATION | d61016f · 14 controller and platform policy tests passed, Launcher retained | Check on-device resolver, LAN and real return |
 | G2-04 | Navigation and Launcher regression scenarios | QA | G0-01 | DONE | d61016f · 34 shared navigation tests plus 2 JVM rendering tests passed. Instrumentation APK built | Hardware and Android execution tracked by G4-02 |
-| G3-01 | Progressive tests and measured limits | Lead | G1-01 | BLOCKED | No empirical results | Require stable previous stage |
+| G3-01 | Progressive tests and measured limits | Lead | G1-01 | PENDING_VERIFICATION | Direct 4K AVC failure and HEVC stutter, presentation rates measured | Verify sustainable baseline before further steps |
 | G4-01 | Combined acceptance plan and candidate package checks | Lead + QA | G2 | DONE | d61016f · Standard signed 2.0.0 (3) verified, combined matrix and rollback reviewed | Ask for availability, no automatic deployment |
-| G4-02 | Physical visual, functional, performance and rollback acceptance | Lead | G1–G4-01 | PENDING_VERIFICATION | None yet | Owner approval, combined trials |
+| G4-02 | Physical visual, functional, performance and rollback acceptance | Lead | G1–G4-01 | PENDING_VERIFICATION | Emulator 33/34 then 34/34, physical stream via Moonlight only | Review intermittent dialog failure and run approved combined trials |
 
 ## Launcher work
 
@@ -47,10 +51,10 @@ Phase 2 implementation and noninteractive verification are complete. Four tasks 
 
 | Milestone | Current state | Exit requirements and remaining evidence |
 |---|---|---|
-| G0 | PENDING_VERIFICATION | Official source, integration matrix and designs checked. Confirm installed versions, device compatibility and authorized setup. |
-| G1 | BLOCKED | Owner-led local pairing, sustained 1080p60 video, audio and available controller still required. |
+| G0 | PENDING_VERIFICATION | Official source, matrix, designs and approved host/client setup checked under the owner exception. Phase 1 remains open. |
+| G1 | PENDING_VERIFICATION | Local pairing, menu video and sound confirmed. Sustained gameplay and controller evidence remain open. |
 | G2 | PENDING_VERIFICATION | All five screens and integration implemented. Local checks passed. Real client, LAN, remote/IME, UI comparison and Launcher/HDMI regression on TCL remain open. |
-| G3 | BLOCKED | No stable profile established. Require approved trials, real metrics, rendering vs delivery and acceptance of limits. |
+| G3 | PENDING_VERIFICATION | 1080p and 4K menu results recorded. Sustained performance, intermediate profiles and acceptance of limits remain open. |
 | G4 | PENDING_VERIFICATION | Local release and plan ready. Physical recovery, both checklist reviews, performance evidence and owner sign-off still required. |
 
 Section 8 of UI_DESIGN remains open for physical evidence. The pre-gate coding order is an owner-approved exception, never retrospective evidence of gate passage. The client handoff, optional wake limitation, manual settings and no-art fallback are documented in [Gaming](GAMING.md).
@@ -62,6 +66,8 @@ Section 8 of UI_DESIGN remains open for physical evidence. The pre-gate coding o
 - Use [device procedure](DEVICE_TESTS.md) and [rollback](RECOVERY.md) in later windows. Remaining blockers and untested cases are in the physical QA report.
 
 ## Changelog
+
+- 2026-12-30 · G0-02 verified, G1-01 and G3-01 measured in part, G4-02 emulator rerun passed. Steam session ended, temporary host and network access stopped, TV standby verified.
 
 - 2026-12-30 · L2-01 through L4-02 received standalone physical evidence. L3-01 blocked by actual stock HOME routing. No Phase 2 trials.
 

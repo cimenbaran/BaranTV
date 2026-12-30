@@ -1,5 +1,27 @@
 # BaranTV verification
 
+## Gaming · Wi-Fi menu trial · 2026-12-30
+
+The owner authorized a portable Sunshine v2026.914.233613 test, stock Moonlight 12.2 on the TCL G10 and the Steam Big Picture and Mini Metro menus. Release assets matched their upstream digests. The owner paired locally. No controller driver, new display or Windows service was installed. The TV ran the standalone 1.2.0 launcher, so this trial does not establish a working integrated launcher handoff.
+
+The source game reported 3840 × 2160 fullscreen. The panel reported 60 Hz. Both ends were on Wi-Fi. An initial 40-ping check returned all packets with a 1 ms median. Audio was stereo. The owner confirmed Steam picture and sound and responsive movement in the 1080p game menu. Moonlight resumed the session successfully. No gameplay, save, TV gamepad forwarding or input-to-photon measurement was performed.
+
+| Source and target | Samples | Mean incoming FPS | Mean Moonlight rendering FPS | Mean network ms | Mean decode ms |
+|---|---:|---:|---:|---:|---:|
+| Steam 1080p60 20 Mbps AVC | 4 | 59.91 | 59.79 | 2.25 | 0.65 |
+| Mini Metro 1080p60 20 Mbps AVC, including resume | 7 | 60.06 | 59.85 | 2.00 | 0.99 |
+| 4K60 50 Mbps HEVC, lowest latency | 5 | 60.13 | 60.13 | 2.40 | 15.42 |
+| 4K60 50 Mbps HEVC, balanced | 4 | 59.92 | 58.20 | 2.75 | 16.11 |
+| 4K60 50 Mbps HEVC, smoothest | 4 | 60.30 | 59.80 | 3.00 | 19.27 |
+
+The owner requested 4K at 50 Mbps directly. The 1440p and 40/60/80 Mbps ladder was not validated. On the first 4K AVC attempt the Realtek codec reported errors and Moonlight exited with a native crash. Enabling HEVC on the host and preferring HEVC on the client yielded a verified 3840 × 2160 stream via NVENC and the Realtek HEVC decoder. The owner still reported slight stutter. Snapshot network loss read 0% throughout the measured windows. Loading samples were excluded, including 27.8 FPS at game startup and 97.43 ms decode immediately after connecting at 4K. A 50 Mbps request did not exercise continuous 50 Mbps traffic. The entire TV Wi-Fi receive counter averaged 14.34 Mbps in one eight-second 4K interval.
+
+Presentation was measured separately as the number of intervals divided by the time between first and last valid present timestamps from the Moonlight SurfaceView BLAST layer. The 4K low-latency, balanced and smoothest averages were 46.62, 38.02 and 55.90 updates/s over four short windows each. With the overlay off, smoothest averaged 52.40 over six windows and 44.44 over three later windows. These are compositor observations, not optical panel measurements. The 1080p60 20 Mbps repeats with the overlay disabled averaged 48.36 updates/s for AVC low latency, 47.88 for AVC smoothest and 44.52 for HEVC low latency, five windows each. The observed menu motion and low decode time favor AVC low latency for the next baseline. Continuous 60 presentations/s was not established at either resolution.
+
+The combined debug/test builds and lint passed with 11 dependency notices. An isolated Android 14 emulator first reported 33/34 with a wrong-thread exception in a profile validation dialog case. The gaming-only repeat passed 10/10. A later clean full rerun passed 34/34. The initial failure remains an intermittent risk. Emulator work overlapped the initial Steam session. It had finished before the 4K trials.
+
+Steam applied an approximately 37 MB Mini Metro update before launch. At the owner’s request the operator closed the game, ended the Big Picture session, removed both temporary TV-only Private network rules and stopped the portable host. The Steam client remained running. Windows still reported 3840 × 2160 at 143 Hz. Moonlight retained the pairing and the 1080p60 20 Mbps AVC low-latency profile with HDR and statistics off. After returning to BaranTV, the TV entered standby with the screen verified off. A future stream needs the portable host running with local connectivity restored. Both gates remain open. Further evaluation should use an agreed sustained gameplay workload with physical input, stable frame pacing and audio checks.
+
 ## Standalone Launcher · physical TV · 2026-12-30
 
 L2-01 to L4-02, TCL G10 / Android 14 AU02, 60 Hz, 1920×1080 logical, 320 dpi. The owner approved a Launcher-only window, then requested a retained BaranTV selection through the Android picker. The new local preflight backup and its integrity check completed before installation. One operator used the paired transport. The integrated build, Gaming, PC and streaming were outside the window. No personal captures or backup data belong in Git.
