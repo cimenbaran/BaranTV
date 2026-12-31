@@ -7,6 +7,8 @@ Windows working directory: `D:\TCL_TV\BaranTV`
 Target: TCL 55V6C-UK (2025), 55-inch 4K 60 Hz Google TV; verify actual Android version, firmware and capabilities.  
 Owner: BaranTV repository owner.
 
+> Owner-authorized sequencing exception of 2026-12-29. See [the decision record](docs/MILESTONES.md#owner-decision--2026-12-29). The owner permits Phase 2 development and offline verification while hardware acceptance remains pending. Keep the approval and safety rules for all device operations.
+
 ## 1. Read before working
 
 At the beginning of every session, read:
@@ -17,7 +19,7 @@ At the beginning of every session, read:
 4. `docs/MILESTONES.md`, if it exists — live execution state.
 5. The relevant source files, architecture notes, test evidence, and existing Git status/history.
 
-During the first audit, inspect all six launcher design PNGs and four branding PNGs listed in the UI specification, plus their design and asset notes. Do not invent absent references. Verify the existing ADB setup and prior debloating records under `D:\TCL_TV` without modifying unrelated files. Keep all new project files under the BaranTV root.
+During the first audit, inspect all six Launcher design PNGs and four branding PNGs listed in the UI specification, plus their design and asset notes. All five Gaming PNGs are now supplied; inspect them and their notes at G0 only after the Phase 1 gate. Do not invent absent references. If resuming existing work, reconcile this updated spec with actual code/commits and retain existing valid milestone and test evidence. Verify the existing ADB setup and prior debloating records under `D:\TCL_TV` without modifying unrelated files. Keep all new project files under the BaranTV root.
 
 The goal and UI specification must be respected. If instructions materially conflict, stop the affected work, explain the conflict, and ask the owner for a decision; continue independent safe work.
 
@@ -25,7 +27,7 @@ The goal and UI specification must be respected. If instructions materially conf
 
 - **Phase 1: BaranTV Launcher is the only implementation priority.**
 - No Gaming source code, UI, streaming setup, Sunshine/Moonlight installation, pairing or streaming tests before the Phase 1 gate passes.
-- Phase 2 reference images are intentionally pending in the current handoff; this is not a Phase 1 blocker.
+- All five Phase 2 reference images are now supplied and approved. Their presence is design preparation only; it does not unlock Gaming tasks. No reference-image issue in Phase 2 becomes a Phase 1 blocker.
 - Progress automatically through unblocked tasks within the active phase. Do not stop after creating a plan, writing specifications, or achieving an initial build.
 - Do not begin Phase 2 before recording the complete Phase 1 gate evidence, satisfying the goal's acceptance requirements, and obtaining any required owner approvals.
 
@@ -48,6 +50,7 @@ Use subagents when parallelism is useful. Default team: one Lead Architect plus 
 - Specialists report changed files, test commands/results, limitations, decisions and blockers to the Lead. No agent declares a milestone complete independently.
 - Main agent reviews diffs and resolves interface conflicts, runs integration checks, maintains tracker and makes final milestone commits/pushes. Do not let subagents independently push competing branches or change global Git configuration.
 - One designated agent at a time may control the actual TV or run interactive ADB actions, only in an agreed owner-approved window. Other agents continue local noninteractive work.
+- Once the Phase 1 gate is PASS, reuse the team for Gaming. Lead owns capability/integration decisions and host/client verification plan. UI Developer owns G01–G05 and shared navigation/focus updates; Android Core Developer owns host/catalog/profile preference state and verified external-client adapters; QA & Device Engineer owns test matrix, regression and approved progressive streaming measurements. No additional persistent streaming worker is necessary unless a bounded, independent task genuinely benefits.
 - If subagents are unavailable or an assignment is small, main agent performs the task directly. Do not block progress solely because parallelism is unavailable.
 
 ## 4. Engineering and code quality
@@ -66,13 +69,24 @@ Use subagents when parallelism is useful. Default team: one Lead Architect plus 
 
 ### UI and asset rules
 
-- Implement native composables using the approved Cinematic Ambient design. Follow `docs/UI_DESIGN.md` for L01–L06. L01–L06 are screen IDs; L0–L4 below are development milestone IDs.
+- Implement native composables using the approved Cinematic Ambient design. Follow `docs/UI_DESIGN.md` for L01–L06 in Phase 1 and G01–G05 after the gate. L01–L06/G01–G05 are screen IDs; L0–L4/G0–G4 below are development milestone IDs. G05 is conditional rather than an artificial delay.
 - Home uses exactly one horizontal Favorites row. Recovery is its own four-card page. No ads, fake recommendations, mock data presented as real, dead controls or Phase 2 placeholder navigation.
 - Use shared theme tokens, typography, spacing, focus treatments, reusable TV components, responsive dp/sp constraints and safe margins. Do not hard-code reference-image pixel coordinates.
 - Make every visible interactive control reachable with D-pad/OK/Back. Keep one actual focus owner, distinguish selected route from focus, and test restoration, long press, dialog containment and fallback when a target disappears. Respect Reduce Motion and readable text scaling.
-- Keep the six reference images in documentation and all four original branding masters under `assets/branding/`. Import runtime artwork reproducibly into Android resources; verify TV banner/icon and sample the wallpaper to suitable memory usage. Never bundle/render full reference screenshots as the interface.
+- Keep all eleven reference images in documentation and all four original branding masters under `assets/branding/`. Import runtime artwork reproducibly into Android resources; verify TV banner/icon and sample the wallpaper to suitable memory usage. Never bundle/render full reference screenshots as the interface.
 - Use actual installed-app metadata/icons, not logos copied from mockups. Conditional features (e.g. microphone, system shortcuts, user-confirmed uninstall) must be supported and behave honestly. Follow the UI specification's permissions and recovery rules.
 - Verify performance on the target TV. Optimize layout and image decoding; do not assume 4K panel resolution equals Android logical layout size or decoding capability.
+
+### Gaming engineering rules (Phase 2 ONLY)
+
+- At G0 inspect all five approved Gaming references and notes. Verify official current Sunshine/Moonlight releases, licenses, target compatibility and supported integration capabilities before assigning dependent tasks. Do not implement a custom streaming protocol, encoder/decoder, reverse-engineered API, brittle UI automation or privileged workaround.
+- Add Gaming between Apps and Search only after Phase 1 gate. Preserve existing Launcher app state, recovery, navigation and design. Reuse the shared theme and branding. All five mockups are reference visuals, not runtime art; fictional game titles and covers must be replaced with real supported/owner-managed catalog data and permitted artwork or neutral fallback.
+- Keep host reachability, pairing state, client availability, external activity handoff and stream/game start independently modeled. Unknown is not online, paired or active; successful intent dispatch does not prove streaming. If direct game launch, discovery, pairing observation, session state or profile settings API is unavailable, implement the exact labeled Moonlight fallback/guidance from the UI specification.
+- Desktop and Steam Big Picture shortcuts must resolve a verified supported entry or give honest setup/client flow. Persist separate game favorites, local catalog and capped observed history; call it Recently played only if actual play is observable. Never infer gameplay from an external app handoff.
+- Profile definitions: Performance 1080p60/20 Mbps, Balanced 1440p60/30 Mbps, Quality 4K60/40 Mbps, conditional Maximum 4K60/80 Mbps. Treat requested preferences, verified/user-confirmed applied settings and measured stream results as distinct. Start with safe baseline; validate 40→60→80 Mbps only after earlier stable tests. HDR off, HEVC only where supported. Do not guarantee native 4K rendering or delivered 4K60. Document highest stable real profile and unobserved metrics.
+- G05 is an optional event-driven status route, with single-flight request ID, bounded async work, cancellation/duplicate handling, errors/retry and restoration on external return. Before handoff cancel local work; after handoff use the external client's supported stop/return flow. No fake progress, indefinite spinner, fabricated confirmation or force-termination.
+- Limit discovery and host status checks to the owner's trusted LAN with verified supported integration; keep polling bounded and paused when not needed. Host selection and local addresses are private; no secrets, host identifiers or raw captures in commits. Pairing stays in approved trusted client workflow and owner enters PIN. Wake-on-LAN only if verified owner-configured; no automatic wake/shutdown, public ports or monitor/driver/BIOS/power changes without approval.
+- Verify PC/TV game launch and performance in owner-approved windows. Test disconnects, typed failure states, unsupported profiles and external return; confirm full Launcher regression, including stock recovery. Use real observations rather than inferred metrics.
 
 ### Security and privacy
 
@@ -89,7 +103,7 @@ Use subagents when parallelism is useful. Default team: one Lead Architect plus 
 - On Windows use the repository's Gradle Wrapper (`gradlew.bat`). Inspect existing build setup and available tasks; use actual module/variant names rather than assuming them.
 - For a conventional Android application, typical checks are `.\gradlew.bat assembleDebug`, `.\gradlew.bat testDebugUnitTest`, and `.\gradlew.bat lintDebug`; adapt to verified project tasks. Run relevant checks after each coherent change and a full applicable build/test/lint pass at milestone boundaries.
 - Track Gradle wrapper and shared build configuration. Do not commit build output/APKs, machine-specific SDK configuration or signing material.
-- Add targeted tests alongside implementation: app sorting/filtering, search, favorites and reorder, history, hidden-app reconciliation, persistence/migrations, intent/capability failure and reset defaults. Exercise Compose navigation/focus where supported.
+- Add targeted tests alongside implementation: app sorting/filtering, search, favorites and reorder, history, hidden-app reconciliation, persistence/migrations, intent/capability failure and reset defaults. Exercise Compose navigation/focus where supported. In Phase 2 add tests for host/catalog state and identity, capability/fallback, profile selection vs applied/observed state, history provenance, launch request deduplication/cancellation/timeouts and external return. Mocked tests validate logic, not physical streaming performance.
 - Test zero/small/large lists, missing apps/icons, offline state, process resume, configuration changes and permission/intent failure. Keep tests meaningful and reproducible. Do not claim unexecuted tests pass.
 
 ### Device and desktop access
@@ -112,7 +126,7 @@ Default HOME registration must be tested safely; preserve a working stock launch
 - Inspect `git status`, existing history, branch and configured remotes before any work. Do not create a new remote repository or assume the owner's GitHub URL. Use only the confirmed BaranTV repository.
 - Respect existing repository branch rules. If none exist, use a dedicated development branch (e.g. `dev/launcher`), then normal PR/merge workflow; no force pushes or protection bypass. Detect unrelated local changes and preserve them. Do not overwrite, discard or reset owner changes.
 - Use focused, reviewable commits. Suggested format: `[L2][L2-03] Implement app management focus and actions`. Include actual milestone/task ID; do not commit per trivial edit.
-- Review staged diff, check for secrets, unwanted generated artifacts and unrelated changes; verify relevant tests before committing. Track source, tests, Gradle wrapper, documentation, all six UI references and four branding masters.
+- Review staged diff, check for secrets, unwanted generated artifacts and unrelated changes; verify relevant tests before committing. Track source, tests, Gradle wrapper, documentation, all eleven UI references and four branding masters.
 - Main agent integrates specialist changes, checks builds, records commit hashes in the tracker, and pushes validated increments when origin/authentication are available. If push fails, preserve commits and report the blocker. Never claim a successful push without verification.
 - If GitHub Issues/Projects already exist and are accessible, link task IDs/commits to relevant issues and synchronize status. Do not create or reorganize a remote project without owner direction. The repository tracker is the canonical execution record; remote availability must not prevent safe local progress.
 
@@ -124,7 +138,7 @@ At kickoff, create or resume `docs/MILESTONES.md`. This is the single source of 
 
 | ID | Scope | Completion evidence required |
 |---|---|---|
-| L0 | Repository/environment audit | Goal/design read; 10 PNGs inspected; Git status/remote; current device/firmware/ADB capabilities, RAM/storage baseline, previous debloat/recovery inventory documented; safe plan. |
+| L0 | Repository/environment audit | Goal/design read; 10 Phase 1 PNGs inspected (six Launcher plus four branding); Git status/remote; current device/firmware/ADB capabilities, RAM/storage baseline, previous debloat/recovery inventory documented; safe plan. |
 | L1 | Functional foundation | Reproducible Android build, shared architecture/contracts, app discovery and launch, preferences/persistence, navigation and input foundation; targeted tests. |
 | L2 | UI and interactions | All six approved screens, four runtime branding assets, reusable theme/shell, real state and actions, focus/accessibility, settings, offline/empty/error/failure cases; relevant UI/core checks. |
 | L3 | Launcher registration and recovery | Verified supported HOME behavior or documented firmware-limited alternative; tested stock/independent fallback, settings/app info and local-only reset; rollback guide and approved test evidence. |
@@ -134,11 +148,11 @@ At kickoff, create or resume `docs/MILESTONES.md`. This is the single source of 
 
 | ID | Scope | Completion evidence required |
 |---|---|---|
-| G0 | Host/client compatibility and approved setup | Verified official Sunshine/Moonlight versions, compatibility, supported integration and approved installation. |
-| G1 | Baseline stream | Trusted local pairing, stable baseline video/audio and controller input. |
-| G2 | Gaming Hub | Approved Gaming references, functional supported integration and honest fallback for unavailable APIs. |
-| G3 | Performance | Progressive 1080p60/1440p60/4K60 tests per goal, actual latency/FPS/drop/resource evidence, stability and failure handling. |
-| G4 | Final release | Device acceptance, documentation, actual highest stable profile, release artifact, Git commit/push. |
+| G0 | Host/client compatibility and approved setup | Phase 1 gate PASS; all five Gaming PNGs and notes read; official Sunshine/Moonlight versions/compatibility/license, integration capability matrix and no-API fallbacks; approved installation. |
+| G1 | Baseline stream | Trusted local pairing, stable 1080p60 baseline video/audio and available controller input; actual measurements. |
+| G2 | Gaming UI and integration | Required G01–G04 plus conditional G05; native shared theme/focus, actual host/catalog, game actions/favorites/history, requested profiles, supported integration and honest fallbacks; identified conditional status route; automated checks and Launcher regression. |
+| G3 | Performance | Progressive 1080p60/1440p60/4K60 tests per goal, 40→60→80 Mbps only if stable; actual stream vs rendered resolution/FPS, latency/drop/resource evidence, unsupported profiles and failure/cancel/return handling. |
+| G4 | Final release | Physical-TV visual comparisons and Phase 2 acceptance checklist, full Launcher regression including recovery, documented actual highest stable profile/limitations, reproducible build/release artifact, Git commit/push if available. |
 
 ### Tracker format
 
@@ -177,6 +191,10 @@ Lead must explicitly review every requirement in `CODEX_GOAL.md` and `docs/UI_DE
 
 Record a gate report in the tracker with evidence links, unresolved issues and `PASS` or `NOT PASSED`. If any required evidence is missing, leave the gate `NOT PASSED`, keep Phase 2 locked, and request a specific test/approval when needed. A missing or inaccessible remote alone is handled as specified in the goal, not by fabricating a push.
 
+### Phase 2 completion review
+
+When G0–G4 are implemented, review Phase 2 gate in `CODEX_GOAL.md` and Section 8 checklist in `docs/UI_DESIGN.md`. Verify required G01–G04 and conditional launch feedback/failure behavior (document meaningful G05 bypass), real host and supported client/fallback, profile provenance, actual baseline and progressive benchmark evidence, physical UI/controller testing and existing Launcher regression. Document limitations and required owner acceptance (including if 4K60 is not stable). Record evidence, gate status, actual highest stable profile and commit/artifact paths in the live tracker. Do not mark work complete when mandatory tests are still pending; never treat reference images or theoretical network throughput as performance proof.
+
 ## 8. Required project documentation and handover
 
 Maintain these documents, adapting existing equivalents without duplication:
@@ -185,7 +203,7 @@ Maintain these documents, adapting existing equivalents without duplication:
 - `docs/ARCHITECTURE.md`: package/module layout, key contracts, toolchain, data flow, significant decisions.
 - `docs/MILESTONES.md`: live progress and phase-gate record.
 - `docs/RECOVERY.md`: verified supported recovery/rollback instructions and capability limitations.
-- `docs/QA_REPORT.md`: build/test commands, outcomes, approved physical-device validation, visual comparison, performance measurements and remaining issues. Use sanitized evidence.
+- `docs/QA_REPORT.md`: build/test commands, outcomes, approved physical-device validation, visual comparison, performance measurements and remaining issues. Use sanitized evidence. After Phase 1 gate, include Gaming capability/compatibility matrix, setup/fallback instructions and progressive stream benchmark report (or link dedicated docs).
 - Deployment/capability scripts: reproducible, explicit target verification and safe defaults. Never hide destructive actions or personal configuration.
 - Keep the original `CODEX_GOAL.md`, `docs/UI_DESIGN.md`, approved references and branding masters intact unless the owner approves a substantive change. Document intentional deviations instead of silently rewriting acceptance criteria.
 

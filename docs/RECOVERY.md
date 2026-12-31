@@ -1,5 +1,15 @@
 # Returning to Google TV
 
+## Stop optional Home routing
+
+The stock escape and Accessibility off switch worked on the TCL with both 1.2.0 and 2.0.1 Home. A signed standard 2.0.1 build was verified as a same-code replacement on the emulator only. A local recovery copy is retained. Preserve data and avoid downgrade or uninstall. See [the 2.0.1 trial](QA_REPORT.md#combined-201-home).
+
+**Current TCL result** — The Home service is off. The Google TV Home key and the BaranTV app tile work independently. The TCL startup policy blocked automatic service binding at reboot. If it shows enabled after a package update but Home goes to Google TV, check BaranTV's Home routing status as well. A normal off/on cycle in Accessibility restored binding after an earlier update. Automatic restart remains blocked on AU02.
+
+* **Independent switch** — Use the remote's Android Settings button. Under Accessibility → Services → BaranTV Home, disable the service and confirm. On the tested Turkish UI this is **Erişilebilirlik → Hizmetler → BaranTV Home → Etkinleştir**. Then check Home. Where the OS honors the chosen Home app, also select Google TV in the system Home chooser.
+* **Inside BaranTV** — Choose Settings → System & recovery → Recovery & System → Open Stock Launcher. This pauses routing before opening Google TV. Repeated Home presses should stay in Google TV on the tested firmware. Reopen BaranTV from Apps, then use Settings → System & recovery → Home routing → Resume. The pause survives preference resets.
+* **Before replacing a build** — Confirm the stock screen and Settings still work. Turn off the service and restore the stock selection first. An older APK is useful for reference, but Android may reject a version downgrade. A signed standard build with an equal or higher version code allows an in-place update without clearing the user's personalization.
+
 ## What has been checked
 
 The TCL G10 baseline is in [QA_REPORT.md](QA_REPORT.md). On Android 14 AU02, the enabled system package `com.google.android.apps.tv.launcherx` resolved to `.home.HomeActivity` both as default HOME and as a package-scoped HOME intent. Android Settings, app details, application management and the platform Home settings activity resolved as well. Resolution alone does not establish successful launch, the availability of a Home chooser, or a working escape route. Check the latest physical results before relying on any route.
@@ -52,3 +62,9 @@ If neither is available, stop and ask the owner before any further action. Do no
 ## Reset local preferences
 
 **Restore Preferences** is for BaranTV personalization. Cancel leaves state untouched. Confirmation resets appearance, favorites/order, hidden apps, histories and local switches to the app defaults. It cannot restore the Android Home choice, installations, device settings or accounts. Prefer a disposable test profile or an empty new instance for this check. Never reset the owner’s existing preferences without consent.
+
+## Gaming and external client
+
+Launcher reset explicitly excludes the separate Gaming database. Remove individual PCs or titles in Gaming, and confirm **Clear history** for local requests. Removing a PC keeps its games unassigned for later editing. It does not remove a pairing or change anything on the host.
+
+Cancel or Back can stop local preflight before dispatch. If Moonlight has taken over, use its normal controls to disconnect and return. Confirm the intended PC and any remaining running game with the owner. Disconnecting may leave a host application running. Never force-stop a client, terminate a game or power down a machine. Return to the original TV source and recheck sound, remote and Google TV. Any pairing removal, driver, host software, configuration or installation changes need separate approval and a record of the previous state. Do not downgrade to the saved Launcher APK over an integrated release.

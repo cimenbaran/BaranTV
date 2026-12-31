@@ -27,6 +27,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import dev.barantv.*
+import dev.barantv.core.HomeRouting
 
 @Composable
 internal fun PageHeading(title: String, subtitle: String) {
@@ -87,10 +88,15 @@ fun RecoveryScreen(
     var confirming by rememberSaveable { mutableStateOf(false) }
     var guidance by remember { mutableStateOf(false) }
     val header = LocalHeader.current
+    val routing by HomeRouting.connected.collectAsState()
     BackHandler(onBack = onBack)
     val cards = listOf(
         RecoveryOption("Open Stock Launcher",
-            if (state.stockAvailable) "Return to the original TV home." else "See how to return to Google TV.",
+            when {
+                !state.stockAvailable -> "See how to return to Google TV."
+                routing -> "Pause Home routing and open Google TV."
+                else -> "Return to the original TV home."
+            },
             Icons.Outlined.History) {
             if (state.stockAvailable) launcher.send(Event.Go(Destination.STOCK)) else guidance = true
         },
@@ -143,8 +149,8 @@ fun RecoveryScreen(
     }
     if (confirming) ConfirmAction(
         "Restore Preferences",
-        "Reset BaranTV appearance, favorites and order, hidden apps, histories and other local settings. " +
-            "Installed apps, accounts and the default Home app will stay unchanged.",
+        "Reset launcher appearance, app and input favorites, hidden apps, launcher histories and settings. " +
+            "Gaming data, installed apps, accounts and default Home will stay unchanged.",
         "Restore", { confirming = false }
     ) {
         confirming = false

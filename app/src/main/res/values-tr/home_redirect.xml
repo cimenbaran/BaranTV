@@ -1,0 +1,4 @@
+<resources>
+    <string name="home_redirect_label">BaranTV Home</string>
+    <string name="home_redirect_description">BaranTV ana ekran olarak seçiliyse Google TV ana ekranı açılınca BaranTV’ye döner. Yalnızca Google TV pencere türünü kontrol eder. Ekran içeriğini okumaz, tuşları kaydetmez ve veri göndermez. Duraklatmak için BaranTV içinde Settings → System &amp; recovery → Home routing yolunu kullanın.</string>
+</resources>

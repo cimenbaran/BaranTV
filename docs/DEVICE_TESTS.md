@@ -117,3 +117,13 @@ For each row record build/variant, test input, expected vs observed outcome, dev
 | Health | Verify offline use without disrupting active networking or the recovery connection. Use an isolated device for forced offline checks. Verify TV remote, Google Play, streaming/DRM playback, HDMI, audio, Bluetooth, networking, display modes, Settings and access to updates with the owner. Do not apply an update as a test. |
 
 Finish with a usable stock Home and verified Settings unless the owner expressly requested a different tested default. Evidence from an emulator cannot substitute for physical acceptance.
+
+## Combined release
+
+Follow [the combined plan](ACCEPTANCE_PLAN.md) for scheduling and proposed tests. Existing Launcher commands remain valid. For consented Gaming visual checks, Save-LauncherFrame.ps1 also accepts 01_gaming_hub, 02_game_details, 03_pc_connection, 04_streaming_settings and 05_launch_status. Use only sanitized BaranTV views and the standard foreground checks. Never capture an address editor, PIN, client screen or private title. Use the offline comparison command after the approved individual captures.
+
+```powershell
+.\scripts\Compare-Launcher.ps1 -RunId $run -Section gaming
+```
+
+The viewer requires five frames. Only when the client handoff was immediate, add `-ImmediateHandoff` to compare four and record the bypass. Exercise real failure/return separately within the agreed scope.
